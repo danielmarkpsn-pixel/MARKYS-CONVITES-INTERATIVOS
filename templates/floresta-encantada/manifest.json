@@ -1,0 +1,68 @@
+{
+  "id": "floresta-encantada",
+  "version": 1,
+  "name": "Floresta Encantada",
+  "category": "15 anos",
+  "status": "demo",
+  "video": null,
+  "fields": [
+    {
+      "key": "name",
+      "label": "Nome",
+      "type": "text",
+      "required": true,
+      "maxLength": 80
+    },
+    {
+      "key": "age",
+      "label": "Idade",
+      "type": "number",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "key": "date",
+      "label": "Data",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "time",
+      "label": "Horário",
+      "type": "time",
+      "required": true
+    },
+    {
+      "key": "venue",
+      "label": "Local",
+      "type": "text",
+      "maxLength": 120
+    },
+    {
+      "key": "address",
+      "label": "Endereço",
+      "type": "text",
+      "maxLength": 200
+    },
+    {
+      "key": "message",
+      "label": "Mensagem",
+      "type": "textarea",
+      "maxLength": 400
+    }
+  ],
+  "features": [
+    "animated-envelope",
+    "countdown",
+    "location"
+  ],
+  "demo": {
+    "name": "Isabella",
+    "age": 15,
+    "date": "2027-06-20",
+    "time": "19:00",
+    "venue": "Jardim de Eventos",
+    "address": "",
+    "message": "Uma noite de encanto e alegria espera por você."
+  }
+}
