@@ -45,6 +45,11 @@
     showModal("Confirme sua presença", "");
     e("rsvpForm").reset();
     e("rsvpForm").hidden = false;
+    if (c.data) {
+      const limite = new Date(c.data + "T12:00:00");
+      limite.setDate(limite.getDate() - 7);
+      set("rsvpDeadline", "\u26a0 Confirme até " + limite.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }));
+    }
     e("guestName").focus();
   };
   e("rsvpForm").onsubmit = ev => {
@@ -80,8 +85,14 @@
   };
   toggle("guide", !!c.manual);
   e("understood").onclick = hideModal;
-  e("guide").onclick = () => showModal("Manual do convidado", c.manual);
-  e("dress").onclick = () => showModal("Dress Code", c.traje || "Traje a definir.");
+  const regras = ["Confirme sua presença", "Seja pontual", "Convidado não convida", "Não atrapalhe o fotógrafo", "Tire muitas fotos e marque os anfitriões nas redes sociais", "Aproveite bastante a festa", "Espere os doces serem servidos", "Não cause confusões", "Evite comentários negativos", "Não leve itens da decoração"];
+  function showArt(title, content, art) {
+    showModal(title, content);
+    if (art) { e("guestArt").alt = title; e("guestArt").src = art; e("guestArt").hidden = false; }
+    e("understood").hidden = false;
+  }
+  e("guide").onclick = () => showArt("Manual do convidado", (c.manual ? c.manual + "\n\n" : "") + regras.map((r, i) => (i + 1) + ". " + r).join("\n"), "assets/abertura.webp");
+  e("dress").onclick = () => showArt("Dress Code", c.traje || "Traje a definir.", c.foto || "");
   e("share").onclick = async () => {
     try {
       if (navigator.share) await navigator.share({ title: document.title, url: location.origin + location.pathname });
