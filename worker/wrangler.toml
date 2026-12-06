@@ -1,0 +1,17 @@
+# MARKYS Convites Interativos — API (Etapa 3)
+# Deploy ainda NÃO realizado: ver README.md desta pasta para o passo a passo.
+name = "markys-convites-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# Banco D1. Crie o banco com `wrangler d1 create markys-convites`
+# e substitua o database_id abaixo pelo ID gerado.
+[[d1_databases]]
+binding = "DB"
+database_name = "markys-convites"
+database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+
+# Segredo do painel administrativo (NUNCA coloque o valor aqui):
+#   wrangler secret put ADMIN_TOKEN
+# O Worker lê env.ADMIN_TOKEN e exige o header
+# "Authorization: Bearer <ADMIN_TOKEN>" nas rotas /api/admin/*.

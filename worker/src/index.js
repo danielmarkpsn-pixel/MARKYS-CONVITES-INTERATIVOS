@@ -1,0 +1,582 @@
+// MARKYS Convites Interativos — API (Etapa 3)
+// Cloudflare Worker sem dependências. Ver ../README.md.
+//
+// Segurança (regras do docs/PLANO.md):
+// - IDs aleatórios não sequenciais (crypto).
+// - Token de edição: 32 bytes aleatórios; no banco fica só o hash SHA-256.
+// - Nenhum HTML/JS arbitrário é aceito: dados do convite passam por
+//   validação de chaves, tipos, tamanhos e formato de URL.
+// - Erros retornam JSON genérico, sem stack.
+// - CORS: nesta etapa todas as origens são liberadas (a API pública é
+//   somente leitura + RSVP; as rotas sensíveis exigem token). Revisar
+//   para uma lista de origens quando o domínio final estiver definido.
+
+const MAX_BODY_BYTES = 16 * 1024;
+const BASE62 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+// Chaves permitidas em dados_json do convite (mesmas de config.js/manifest).
+// Valor = tamanho máximo da string.
+const CAMPOS_CONVITE = {
+  nome: 120, data: 10, horario: 5, local: 160, endereco: 200,
+  mensagem: 500, mapa: 500, pix: 140, pixValor: 40, manual: 1000,
+  traje: 200, musica: 500, foto: 300, fotoFinal: 300,
+};
+const CAMPOS_URL = new Set(["mapa", "musica", "foto", "fotoFinal"]);
+
+// Rate limit simples de RSVP, em memória (por instância do Worker).
+// Limitação conhecida: não é compartilhado entre instâncias/regiões e
+// zera quando a instância é reciclada. Suficiente para a Etapa 3;
+// trocar por Durable Object/KV ou regra de WAF antes do lançamento.
+const RSVP_LIMITE = 10;               // respostas…
+const RSVP_JANELA_MS = 10 * 60 * 1000; // …por IP+convite a cada 10 min
+const rsvpHits = new Map();
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+
+function json(dados, status = 200) {
+  return new Response(JSON.stringify(dados), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders() },
+  });
+}
+
+function erro(status, mensagem) {
+  return json({ erro: mensagem }, status);
+}
+
+function aleatorioBase62(tamanho) {
+  const bytes = new Uint8Array(tamanho);
+  crypto.getRandomValues(bytes);
+  let saida = "";
+  for (const b of bytes) saida += BASE62[b % BASE62.length];
+  return saida;
+}
+
+function novoTokenEdicao() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function sha256Hex(texto) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function comparacaoConstante(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let dif = 0;
+  for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return dif === 0;
+}
+
+async function lerJson(request) {
+  const tipo = request.headers.get("Content-Type") || "";
+  if (!tipo.toLowerCase().includes("application/json")) {
+    return { falha: erro(415, "Content-Type deve ser application/json.") };
+  }
+  const declarado = Number(request.headers.get("Content-Length") || 0);
+  if (declarado > MAX_BODY_BYTES) return { falha: erro(413, "Corpo muito grande.") };
+  const texto = await request.text();
+  if (new TextEncoder().encode(texto).length > MAX_BODY_BYTES) {
+    return { falha: erro(413, "Corpo muito grande.") };
+  }
+  try {
+    const valor = JSON.parse(texto);
+    if (valor === null || typeof valor !== "object" || Array.isArray(valor)) {
+      return { falha: erro(400, "Corpo deve ser um objeto JSON.") };
+    }
+    return { valor };
+  } catch {
+    return { falha: erro(400, "JSON inválido.") };
+  }
+}
+
+function limparTexto(valor, max) {
+  if (typeof valor !== "string") return null;
+  const limpo = valor.replace(/[\u0000-\u001f\u007f<>]/g, "").trim();
+  if (limpo.length > max) return null;
+  return limpo;
+}
+
+function urlValida(valor) {
+  if (valor === "") return true;
+  if (valor.startsWith("https://")) {
+    try { new URL(valor); return true; } catch { return false; }
+  }
+  // Caminho relativo: sem protocolo, sem "//", sem esquema tipo "data:".
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(valor)) return false;
+  if (valor.startsWith("//") || valor.includes("\\")) return false;
+  return true;
+}
+
+// Valida um objeto de dados de convite. Retorna { dados } ou { mensagem }.
+function validarDadosConvite(entrada, { parcial = false } = {}) {
+  const dados = {};
+  for (const chave of Object.keys(entrada)) {
+    if (!(chave in CAMPOS_CONVITE)) {
+      return { mensagem: `Campo não permitido: ${chave}` };
+    }
+    const limpo = limparTexto(entrada[chave], CAMPOS_CONVITE[chave]);
+    if (limpo === null) return { mensagem: `Valor inválido para o campo: ${chave}` };
+    if (CAMPOS_URL.has(chave) && !urlValida(limpo)) {
+      return { mensagem: `URL inválida no campo: ${chave} (use https:// ou caminho relativo)` };
+    }
+    if (chave === "data" && limpo !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(limpo)) {
+      return { mensagem: "Campo data deve estar no formato AAAA-MM-DD." };
+    }
+    if (chave === "horario" && limpo !== "" && !/^\d{2}:\d{2}$/.test(limpo)) {
+      return { mensagem: "Campo horario deve estar no formato HH:MM." };
+    }
+    dados[chave] = limpo;
+  }
+  if (!parcial) {
+    for (const chave of Object.keys(CAMPOS_CONVITE)) {
+      if (!(chave in dados)) dados[chave] = "";
+    }
+  }
+  return { dados };
+}
+
+function parseJsonSeguro(texto, padrao) {
+  try { const v = JSON.parse(texto); return v ?? padrao; } catch { return padrao; }
+}
+
+function templatePublico(linha) {
+  return {
+    slug: linha.slug,
+    nome: linha.nome,
+    categoria: linha.categoria,
+    recursos: parseJsonSeguro(linha.recursos, []),
+    videoUrl: linha.video_url || null,
+    capa: linha.capa || null,
+    precoCentavos: linha.preco_centavos,
+    versao: linha.versao,
+  };
+}
+
+async function buscarConvitePublicado(env, slugPublico) {
+  return env.DB.prepare(
+    `SELECT c.*, t.slug AS template_slug, t.nome AS template_nome
+       FROM convites c JOIN templates t ON t.id = c.template_id
+      WHERE c.slug_publico = ? AND c.estado = 'publicado'`
+  ).bind(slugPublico).first();
+}
+
+async function resolverGestao(env, token) {
+  if (!token || token.length < 20 || token.length > 200) return null;
+  const hash = await sha256Hex(token);
+  const acesso = await env.DB.prepare(
+    `SELECT a.*, c.id AS convite_id, c.slug_publico, c.dados_json, c.estado,
+            c.template_id, t.slug AS template_slug
+       FROM acessos_edicao a
+       JOIN convites c ON c.id = a.convite_id
+       JOIN templates t ON t.id = c.template_id
+      WHERE a.token_hash = ? AND a.revogado_em IS NULL`
+  ).bind(hash).first();
+  if (!acesso) return null;
+  if (acesso.expiracao && acesso.expiracao <= new Date().toISOString()) return null;
+  return acesso;
+}
+
+function exigirAdmin(request, env) {
+  if (!env.ADMIN_TOKEN) return erro(500, "ADMIN_TOKEN não configurado no servidor.");
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!comparacaoConstante(token, env.ADMIN_TOKEN)) {
+    return erro(401, "Não autorizado: token de administrador inválido ou ausente.");
+  }
+  return null;
+}
+
+function rateLimitRsvp(request, slugPublico) {
+  const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
+  const chave = `${ip}:${slugPublico}`;
+  const agora = Date.now();
+  const recentes = (rsvpHits.get(chave) || []).filter((t) => agora - t < RSVP_JANELA_MS);
+  if (recentes.length >= RSVP_LIMITE) return false;
+  recentes.push(agora);
+  rsvpHits.set(chave, recentes);
+  return true;
+}
+
+// ------------------------- rotas públicas -------------------------
+
+async function listarTemplates(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM templates WHERE status = 'ativo' ORDER BY nome"
+  ).all();
+  return json({ templates: results.map(templatePublico) });
+}
+
+async function obterConvite(env, slugPublico) {
+  const convite = await buscarConvitePublicado(env, slugPublico);
+  if (!convite) return erro(404, "Convite não encontrado.");
+  return json({
+    slugPublico: convite.slug_publico,
+    template: convite.template_slug,
+    templateNome: convite.template_nome,
+    dados: parseJsonSeguro(convite.dados_json, {}),
+  });
+}
+
+async function registrarRsvp(request, env, slugPublico) {
+  const convite = await buscarConvitePublicado(env, slugPublico);
+  if (!convite) return erro(404, "Convite não encontrado.");
+  if (!rateLimitRsvp(request, slugPublico)) {
+    return erro(429, "Muitas respostas em pouco tempo. Tente novamente mais tarde.");
+  }
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const nome = limparTexto(valor.nome, 150);
+  if (!nome) return erro(400, "Nome é obrigatório (até 150 caracteres).");
+  if (valor.resposta !== "sim" && valor.resposta !== "nao") {
+    return erro(400, 'Resposta deve ser "sim" ou "nao".');
+  }
+  await env.DB.prepare(
+    "INSERT INTO convidados (convite_id, nome, resposta) VALUES (?, ?, ?)"
+  ).bind(convite.id, nome, valor.resposta).run();
+  return json({ ok: true }, 201);
+}
+
+async function criarPedido(request, env) {
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const email = typeof valor.email === "string" ? valor.email.trim().toLowerCase() : "";
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return erro(400, "E-mail inválido.");
+  }
+  const templateSlug = typeof valor.templateSlug === "string" ? valor.templateSlug : "";
+  const template = await env.DB.prepare(
+    "SELECT * FROM templates WHERE slug = ? AND status = 'ativo'"
+  ).bind(templateSlug).first();
+  if (!template) return erro(404, "Template não encontrado ou inativo.");
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO pedidos (id, template_id, email_entrega, situacao, valor_centavos)
+     VALUES (?, ?, ?, 'aguardando_pagamento', ?)`
+  ).bind(id, template.id, email, template.preco_centavos).run();
+  // Etapa 4 ligará aqui a cobrança (Asaas) e o webhook de confirmação.
+  return json({
+    id,
+    template: template.slug,
+    situacao: "aguardando_pagamento",
+    valorCentavos: template.preco_centavos,
+  }, 201);
+}
+
+// ------------------------- gestão (link privado) -------------------------
+
+async function gestaoObter(env, token) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  const { results: convidados } = await env.DB.prepare(
+    "SELECT id, nome, resposta, criado_em FROM convidados WHERE convite_id = ? ORDER BY criado_em, id"
+  ).bind(acesso.convite_id).all();
+  return json({
+    convite: {
+      id: acesso.convite_id,
+      slugPublico: acesso.slug_publico,
+      template: acesso.template_slug,
+      estado: acesso.estado,
+      dados: parseJsonSeguro(acesso.dados_json, {}),
+    },
+    convidados,
+  });
+}
+
+async function gestaoAtualizar(request, env, token) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const { dados, mensagem } = validarDadosConvite(valor, { parcial: true });
+  if (mensagem) return erro(400, mensagem);
+  const atuais = parseJsonSeguro(acesso.dados_json, {});
+  const novos = { ...atuais, ...dados };
+  await env.DB.prepare("UPDATE convites SET dados_json = ? WHERE id = ?")
+    .bind(JSON.stringify(novos), acesso.convite_id).run();
+  return json({ ok: true, dados: novos });
+}
+
+// ------------------------- admin -------------------------
+
+async function adminListarTemplates(env) {
+  const { results } = await env.DB.prepare("SELECT * FROM templates ORDER BY nome").all();
+  return json({
+    templates: results.map((l) => ({ ...templatePublico(l), id: l.id, status: l.status })),
+  });
+}
+
+function validarCamposTemplate(entrada, { parcial }) {
+  const campos = {};
+  const texto = (chave, max) => {
+    if (!(chave in entrada)) return true;
+    const limpo = limparTexto(entrada[chave], max);
+    if (limpo === null || (!parcial && limpo === "")) return false;
+    campos[chave] = limpo;
+    return true;
+  };
+  if (!texto("nome", 120) || !texto("categoria", 60)) {
+    return { mensagem: "Nome e categoria são obrigatórios (texto, até 120/60 caracteres)." };
+  }
+  if ("precoCentavos" in entrada || "preco_centavos" in entrada) {
+    const preco = entrada.precoCentavos ?? entrada.preco_centavos;
+    if (!Number.isInteger(preco) || preco < 0 || preco > 100_000_000) {
+      return { mensagem: "precoCentavos deve ser um inteiro >= 0." };
+    }
+    campos.preco_centavos = preco;
+  }
+  if ("status" in entrada) {
+    if (entrada.status !== "ativo" && entrada.status !== "inativo") {
+      return { mensagem: 'Status deve ser "ativo" ou "inativo".' };
+    }
+    campos.status = entrada.status;
+  }
+  for (const chave of ["video_url", "videoUrl", "capa"]) {
+    if (chave in entrada) {
+      const bruto = entrada[chave];
+      if (bruto === null || bruto === "") { campos[chave === "videoUrl" ? "video_url" : chave] = null; continue; }
+      const limpo = limparTexto(bruto, 500);
+      if (limpo === null || !urlValida(limpo)) return { mensagem: `URL inválida: ${chave}` };
+      campos[chave === "videoUrl" ? "video_url" : chave] = limpo;
+    }
+  }
+  if ("recursos" in entrada) {
+    if (!Array.isArray(entrada.recursos) || entrada.recursos.some((r) => typeof r !== "string" || r.length > 40)) {
+      return { mensagem: "recursos deve ser uma lista de textos curtos." };
+    }
+    campos.recursos = JSON.stringify(entrada.recursos);
+  }
+  return { campos };
+}
+
+async function adminCriarTemplate(request, env) {
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const slug = typeof valor.slug === "string" ? valor.slug.trim().toLowerCase() : "";
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 60) {
+    return erro(400, "Slug inválido (minúsculas, números e hífens).");
+  }
+  const { campos, mensagem } = validarCamposTemplate(valor, { parcial: false });
+  if (mensagem) return erro(400, mensagem);
+  if (!campos.nome || !campos.categoria) return erro(400, "Nome e categoria são obrigatórios.");
+  const existente = await env.DB.prepare("SELECT id FROM templates WHERE slug = ?").bind(slug).first();
+  if (existente) return erro(409, "Já existe um template com esse slug.");
+  const r = await env.DB.prepare(
+    `INSERT INTO templates (slug, nome, categoria, recursos, video_url, capa, status, preco_centavos)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(slug, campos.nome, campos.categoria, campos.recursos ?? "[]",
+         campos.video_url ?? null, campos.capa ?? null,
+         campos.status ?? "ativo", campos.preco_centavos ?? 0).run();
+  return json({ id: r.meta.last_row_id, slug }, 201);
+}
+
+async function adminAtualizarTemplate(request, env, slug) {
+  const template = await env.DB.prepare("SELECT * FROM templates WHERE slug = ?").bind(slug).first();
+  if (!template) return erro(404, "Template não encontrado.");
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const { campos, mensagem } = validarCamposTemplate(valor, { parcial: true });
+  if (mensagem) return erro(400, mensagem);
+  const chaves = Object.keys(campos);
+  if (chaves.length === 0) return erro(400, "Nenhum campo válido para atualizar.");
+  const set = chaves.map((c) => `${c} = ?`).join(", ");
+  await env.DB.prepare(`UPDATE templates SET ${set} WHERE slug = ?`)
+    .bind(...chaves.map((c) => campos[c]), slug).run();
+  const atualizado = await env.DB.prepare("SELECT * FROM templates WHERE slug = ?").bind(slug).first();
+  return json({ template: { ...templatePublico(atualizado), id: atualizado.id, status: atualizado.status } });
+}
+
+async function adminListarPedidos(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT p.*, t.slug AS template_slug, t.nome AS template_nome
+       FROM pedidos p JOIN templates t ON t.id = p.template_id
+      ORDER BY p.criado_em DESC LIMIT 100`
+  ).all();
+  return json({
+    pedidos: results.map((p) => ({
+      id: p.id,
+      template: p.template_slug,
+      templateNome: p.template_nome,
+      emailEntrega: p.email_entrega,
+      situacao: p.situacao,
+      valorCentavos: p.valor_centavos,
+      criadoEm: p.criado_em,
+      confirmadoEm: p.confirmado_em,
+    })),
+  });
+}
+
+async function adminListarConvites(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT c.id, c.slug_publico, c.estado, c.criado_em, c.publicado_em, c.pedido_id,
+            t.slug AS template_slug, t.nome AS template_nome,
+            (SELECT COUNT(*) FROM convidados g WHERE g.convite_id = c.id) AS total_rsvps,
+            (SELECT COUNT(*) FROM convidados g WHERE g.convite_id = c.id AND g.resposta = 'sim') AS rsvps_sim
+       FROM convites c JOIN templates t ON t.id = c.template_id
+      ORDER BY c.criado_em DESC LIMIT 100`
+  ).all();
+  return json({
+    convites: results.map((c) => ({
+      id: c.id,
+      slugPublico: c.slug_publico,
+      template: c.template_slug,
+      templateNome: c.template_nome,
+      estado: c.estado,
+      pedidoId: c.pedido_id,
+      criadoEm: c.criado_em,
+      publicadoEm: c.publicado_em,
+      totalRsvps: c.total_rsvps,
+      rsvpsSim: c.rsvps_sim,
+    })),
+  });
+}
+
+async function gerarSlugPublicoUnico(env) {
+  for (let i = 0; i < 5; i++) {
+    const slug = aleatorioBase62(12);
+    const existe = await env.DB.prepare("SELECT id FROM convites WHERE slug_publico = ?").bind(slug).first();
+    if (!existe) return slug;
+  }
+  throw new Error("Não foi possível gerar slug único.");
+}
+
+async function criarAcessoEdicao(env, conviteId) {
+  const token = novoTokenEdicao();
+  const hash = await sha256Hex(token);
+  await env.DB.prepare(
+    "INSERT INTO acessos_edicao (convite_id, token_hash) VALUES (?, ?)"
+  ).bind(conviteId, hash).run();
+  return token; // retornado UMA vez; no banco fica só o hash
+}
+
+async function adminCriarConvite(request, env) {
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const templateSlug = typeof valor.templateSlug === "string" ? valor.templateSlug : "";
+  const template = await env.DB.prepare(
+    "SELECT * FROM templates WHERE slug = ? AND status = 'ativo'"
+  ).bind(templateSlug).first();
+  if (!template) return erro(404, "Template não encontrado ou inativo.");
+  let dados = {};
+  if (valor.dados !== undefined) {
+    const v = validarDadosConvite(valor.dados);
+    if (v.mensagem) return erro(400, v.mensagem);
+    dados = v.dados;
+  } else {
+    dados = validarDadosConvite({}).dados;
+  }
+  const slugPublico = await gerarSlugPublicoUnico(env);
+  const agora = new Date().toISOString();
+  const r = await env.DB.prepare(
+    `INSERT INTO convites (pedido_id, template_id, slug_publico, dados_json, estado, publicado_em)
+     VALUES (?, ?, ?, ?, 'publicado', ?)`
+  ).bind(valor.pedidoId ?? null, template.id, slugPublico, JSON.stringify(dados), agora).run();
+  const conviteId = r.meta.last_row_id;
+  const token = await criarAcessoEdicao(env, conviteId);
+  return json({
+    id: conviteId,
+    slugPublico,
+    template: template.slug,
+    estado: "publicado",
+    dados,
+    tokenEdicao: token, // exibido uma única vez — guardar com segurança
+  }, 201);
+}
+
+async function adminListarRsvps(env, conviteId) {
+  const convite = await env.DB.prepare("SELECT id FROM convites WHERE id = ?").bind(conviteId).first();
+  if (!convite) return erro(404, "Convite não encontrado.");
+  const { results } = await env.DB.prepare(
+    "SELECT id, nome, resposta, criado_em FROM convidados WHERE convite_id = ? ORDER BY criado_em, id"
+  ).bind(conviteId).all();
+  return json({ convidados: results });
+}
+
+async function adminRevogarToken(env, conviteId) {
+  const convite = await env.DB.prepare("SELECT id FROM convites WHERE id = ?").bind(conviteId).first();
+  if (!convite) return erro(404, "Convite não encontrado.");
+  const agora = new Date().toISOString();
+  await env.DB.prepare(
+    "UPDATE acessos_edicao SET revogado_em = ? WHERE convite_id = ? AND revogado_em IS NULL"
+  ).bind(agora, conviteId).run();
+  const token = await criarAcessoEdicao(env, conviteId);
+  return json({ ok: true, tokenEdicao: token }); // novo token, exibido uma única vez
+}
+
+// ------------------------- roteador -------------------------
+
+export default {
+  async fetch(request, env) {
+    try {
+      const url = new URL(request.url);
+      const partes = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+      const metodo = request.method.toUpperCase();
+
+      if (metodo === "OPTIONS") {
+        return new Response(null, { status: 204, headers: corsHeaders() });
+      }
+      if (partes[0] !== "api") return erro(404, "Rota não encontrada.");
+
+      // Públicas
+      if (metodo === "GET" && partes.length === 2 && partes[1] === "templates") {
+        return await listarTemplates(env);
+      }
+      if (partes[1] === "convites" && partes.length === 3 && metodo === "GET") {
+        return await obterConvite(env, partes[2]);
+      }
+      if (partes[1] === "convites" && partes.length === 4 && partes[3] === "rsvp" && metodo === "POST") {
+        return await registrarRsvp(request, env, partes[2]);
+      }
+      if (metodo === "POST" && partes.length === 2 && partes[1] === "pedidos") {
+        return await criarPedido(request, env);
+      }
+
+      // Gestão por token (link privado do comprador)
+      if (partes[1] === "gestao" && partes.length === 3) {
+        if (metodo === "GET") return await gestaoObter(env, partes[2]);
+        if (metodo === "PUT") return await gestaoAtualizar(request, env, partes[2]);
+      }
+
+      // Admin
+      if (partes[1] === "admin") {
+        const negado = exigirAdmin(request, env);
+        if (negado) return negado;
+        if (partes[2] === "templates" && partes.length === 3) {
+          if (metodo === "GET") return await adminListarTemplates(env);
+          if (metodo === "POST") return await adminCriarTemplate(request, env);
+        }
+        if (partes[2] === "templates" && partes.length === 4 && metodo === "PUT") {
+          return await adminAtualizarTemplate(request, env, partes[3]);
+        }
+        if (partes[2] === "pedidos" && partes.length === 3 && metodo === "GET") {
+          return await adminListarPedidos(env);
+        }
+        if (partes[2] === "convites" && partes.length === 3) {
+          if (metodo === "GET") return await adminListarConvites(env);
+          if (metodo === "POST") return await adminCriarConvite(request, env);
+        }
+        if (partes[2] === "convites" && partes.length === 5 && partes[4] === "rsvps" && metodo === "GET") {
+          return await adminListarRsvps(env, Number(partes[3]));
+        }
+        if (partes[2] === "convites" && partes.length === 5 && partes[4] === "revogar-token" && metodo === "POST") {
+          return await adminRevogarToken(env, Number(partes[3]));
+        }
+      }
+
+      return erro(404, "Rota não encontrada.");
+    } catch {
+      return erro(500, "Erro interno. Tente novamente.");
+    }
+  },
+};

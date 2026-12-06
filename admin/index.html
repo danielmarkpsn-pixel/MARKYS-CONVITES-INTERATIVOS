@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel administrativo • MARKYS Convites</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="topo">
+  <strong>MARKYS · Convites Interativos</strong>
+  <span>Painel administrativo</span>
+  <button id="sair" type="button" hidden>Sair</button>
+</header>
+
+<main>
+  <p id="erro" class="erro" role="alert" hidden></p>
+  <p id="aviso" class="aviso" role="status" hidden></p>
+
+  <!-- Acesso -->
+  <section id="acesso" class="cartao">
+    <h1>Acesso ao painel</h1>
+    <p>Informe a URL da API (Worker) e o token de administrador.
+       Eles ficam guardados só nesta aba (sessionStorage).</p>
+    <form id="form-acesso">
+      <label>URL da API
+        <input id="api-base" type="url" placeholder="https://markys-convites-api.SEU-SUBDOMINIO.workers.dev" required>
+      </label>
+      <label>Token de administrador (ADMIN_TOKEN)
+        <input id="admin-token" type="password" autocomplete="off" required>
+      </label>
+      <button type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <div id="painel" hidden>
+    <!-- Templates -->
+    <section class="cartao">
+      <h2>Templates</h2>
+      <table id="tabela-templates">
+        <thead>
+          <tr><th>Modelo</th><th>Categoria</th><th>Preço (centavos)</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="nota">Preço em centavos: 4990 = R$ 49,90. Preço 0 é placeholder —
+         defina os preços reais antes de ativar o checkout (Etapa 4).</p>
+    </section>
+
+    <!-- Pedidos -->
+    <section class="cartao">
+      <h2>Pedidos recentes</h2>
+      <table id="tabela-pedidos">
+        <thead>
+          <tr><th>Criado em</th><th>Template</th><th>E-mail</th><th>Situação</th><th>Valor</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="pedidos-vazio" class="nota" hidden>Nenhum pedido ainda.</p>
+    </section>
+
+    <!-- Convites -->
+    <section class="cartao">
+      <h2>Convites</h2>
+      <form id="form-convite">
+        <label>Novo convite — template
+          <select id="novo-template" required></select>
+        </label>
+        <label>Nome (aniversariante/casal)
+          <input id="novo-nome" type="text" maxlength="120" placeholder="Ex.: Sofia">
+        </label>
+        <label>Data
+          <input id="novo-data" type="date">
+        </label>
+        <button type="submit">Criar convite publicado</button>
+      </form>
+
+      <div id="convite-criado" class="destaque" hidden>
+        <h3>Convite criado — guarde estes links agora</h3>
+        <p class="alerta-token">⚠ O link de gestão (com o token) é exibido <strong>uma única vez</strong>.
+           Se ele for perdido, use o botão “Revogar e gerar novo token” na lista abaixo.</p>
+        <p>Link público do convite:<br><a id="link-publico" href="#" target="_blank" rel="noopener"></a></p>
+        <p>Link de gestão (privado):<br><code id="link-gestao"></code></p>
+      </div>
+
+      <table id="tabela-convites">
+        <thead>
+          <tr><th>Criado em</th><th>Template</th><th>Link público</th><th>RSVPs</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="convites-vazio" class="nota" hidden>Nenhum convite ainda.</p>
+    </section>
+  </div>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>
