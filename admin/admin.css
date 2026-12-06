@@ -1,0 +1,60 @@
+/* Painel administrativo MARKYS — visual simples e limpo, sem build. */
+:root {
+  --fundo: #f6f3ee;
+  --cartao: #ffffff;
+  --texto: #26221d;
+  --suave: #6f675c;
+  --borda: #ddd5c8;
+  --destaque: #7a5b23;
+  --destaque-fundo: #fdf6e0;
+  --erro-fundo: #fdecec;
+  --erro-texto: #8c1d1d;
+  --ok-fundo: #e9f6ec;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+.topo {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; background: #1d1a16; color: #f3e9d2;
+}
+.topo span { color: #cbbd97; font-size: .9rem; }
+.topo button { margin-left: auto; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+.cartao {
+  background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: 12px; padding: 20px; margin-bottom: 20px;
+}
+h1, h2 { margin-top: 0; }
+label { display: block; margin-bottom: 12px; font-size: .92rem; color: var(--suave); }
+input, select {
+  display: block; width: 100%; margin-top: 4px; padding: 10px;
+  border: 1px solid var(--borda); border-radius: 8px; font: inherit; color: var(--texto);
+  background: #fff;
+}
+button {
+  padding: 10px 16px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--destaque); color: #fff; font: inherit;
+}
+button.secundario { background: #ece5d8; color: var(--texto); }
+button:hover { filter: brightness(1.08); }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+th { color: var(--suave); font-weight: 600; }
+td input, td select { margin-top: 0; padding: 6px 8px; }
+.nota { color: var(--suave); font-size: .88rem; }
+.erro { background: var(--erro-fundo); color: var(--erro-texto); padding: 12px; border-radius: 8px; }
+.aviso { background: var(--ok-fundo); padding: 12px; border-radius: 8px; }
+.destaque { background: var(--destaque-fundo); border: 1px solid var(--borda); border-radius: 8px; padding: 14px; margin: 16px 0; word-break: break-all; }
+.alerta-token { color: var(--erro-texto); }
+code { font-size: .9rem; }
+#form-convite { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+#form-convite label { margin-bottom: 0; }
+@media (max-width: 720px) {
+  #form-convite { grid-template-columns: 1fr; }
+  table { font-size: .85rem; }
+}
