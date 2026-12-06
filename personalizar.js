@@ -349,10 +349,6 @@ $("#remover-fotoFinal").addEventListener("click", () => {
 });
 
 $("#btn-atualizar").addEventListener("click", () => atualizarPrevia(true));
-$("#btn-full").addEventListener("click", () => {
-  atualizarPrevia(false);
-  window.open(urlPrevia(), "_blank");
-});
 $("#btn-limpar").addEventListener("click", () => {
   try { window.localStorage.removeItem(chaveRascunho()); } catch (e) { /* ignore */ }
   musicaArquivo = "";
@@ -366,3 +362,6 @@ $("#btn-limpar").addEventListener("click", () => {
   mostrarStatus("Rascunho apagado. O formulário voltou aos dados de demonstração do modelo " + modeloAtual().name + ".");
 });
 $("#btn-enviar").addEventListener("click", enviarEmail);
+
+// Proteção da prévia: sem menu de contexto sobre a moldura do celular.
+document.querySelector(".pz-phone").addEventListener("contextmenu", (ev) => ev.preventDefault());
