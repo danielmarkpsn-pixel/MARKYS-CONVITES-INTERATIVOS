@@ -22,7 +22,7 @@ function render(filter="todos"){
   const info=document.createElement("div");info.className="product-info";
   const h3=document.createElement("h3");h3.textContent=item.name;
   const p=document.createElement("p");p.textContent=item.category==="15 anos"?"15 anos":item.category==="casamento"?"Casamento":"Aniversário";
-  const btn=document.createElement("button");btn.type="button";const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno";btn.textContent=demo?"Testar convite interativo":"Conhecer o modelo";btn.addEventListener("click",()=>{if(demo)location.href="templates/"+item.id+"/index.html";else show(item);});
+  const btn=document.createElement("button");btn.type="button";const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold";btn.textContent=demo?"Testar convite interativo":"Conhecer o modelo";btn.addEventListener("click",()=>{if(demo)location.href="templates/"+item.id+"/index.html";else show(item);});
   const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Demonstração interativa • Venda em preparação":"Em preparação • Indisponível para compra";
   info.append(h3,p,btn,soon);article.append(art,info);cards.append(article);
  }
