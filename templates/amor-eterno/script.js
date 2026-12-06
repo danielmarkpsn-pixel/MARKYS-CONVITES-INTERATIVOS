@@ -1,0 +1,178 @@
+(() => {
+  const c = window.CONVITE_CONFIG || {};
+  const e = id => document.getElementById(id);
+  const set = (id, v) => { e(id).textContent = v || ""; };
+  const toggle = (id, on) => { e(id).hidden = !on; };
+
+  const formattedDate = c.data
+    ? new Date(c.data + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
+    : "A definir";
+  set("name", c.nome || "Os Noivos");
+  set("message", c.mensagem);
+  set("date", formattedDate);
+  set("time", c.horario || "A definir");
+  set("venue", c.local || "A definir");
+  set("address", c.endereco);
+  document.title = (c.nome || "Convite Especial") + " • Casamento";
+  if (c.foto) { e("portraitPhoto").src = c.foto; e("portrait").hidden = false; }
+  if (c.fotoFinal) { e("finalPhoto").src = c.fotoFinal; e("finalPortrait").hidden = false; }
+
+  // Modal genérico
+  const modal = e("modal");
+  function showModal(title, content) {
+    e("pixImage").hidden = true;
+    e("guestArt").hidden = true;
+    e("copyPix").hidden = true;
+    set("copyStatus", "");
+    e("understood").hidden = true;
+    modal.dataset.art = "";
+    e("rsvpForm").hidden = true;
+    set("modalTitle", title);
+    set("modalContent", content);
+    modal.hidden = false;
+    e("closeModal").focus();
+  }
+  function hideModal() { modal.hidden = true; }
+  e("closeModal").onclick = hideModal;
+  modal.onclick = ev => { if (ev.target === modal) hideModal(); };
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") hideModal(); });
+
+  const link = (id, url) => { if (/^https:\/\//i.test(url || "")) { e(id).href = url; toggle(id, true); } };
+
+  // RSVP (demonstração: nada é enviado ou armazenado)
+  toggle("rsvp", true);
+  e("rsvp").onclick = () => {
+    showModal("Confirme sua presença", "");
+    e("rsvpForm").reset();
+    e("rsvpForm").hidden = false;
+    e("guestName").focus();
+  };
+  e("rsvpForm").onsubmit = ev => {
+    ev.preventDefault();
+    const name = e("guestName").value.trim();
+    if (!name) { e("guestName").focus(); return; }
+    const answer = new FormData(e("rsvpForm")).get("attendance");
+    if (!["sim", "nao"].includes(answer)) return;
+    const btn = e("rsvpForm").querySelector('[type="submit"]');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      /* Demonstração: nenhuma resposta é enviada ou armazenada. Quando o backend existir, registrar a resposta aqui e exibir a confirmação. */
+      showModal("Demonstração", "Nenhuma resposta foi enviada ou armazenada.");
+    } catch {
+      alert("Não foi possível registrar sua resposta. Tente novamente.");
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Mapa, Pix, manual, dress code e compartilhar
+  link("map", c.mapa);
+  toggle("giftsText", !!c.pix);
+  const pixKey = c.pix || "";
+  e("giftsText").onclick = () => {
+    showModal("Sugestão de presente", "Pix sugerido: " + (c.pixValor || "A definir") + "\nChave Pix: " + pixKey);
+    e("copyPix").hidden = false;
+  };
+  e("copyPix").onclick = async () => {
+    try { await navigator.clipboard.writeText(pixKey); set("copyStatus", "Chave copiada!"); }
+    catch { set("copyStatus", "Copie a chave exibida acima manualmente."); }
+  };
+  toggle("guide", !!c.manual);
+  e("understood").onclick = hideModal;
+  e("guide").onclick = () => showModal("Manual do convidado", c.manual);
+  e("dress").onclick = () => showModal("Dress Code", c.traje || "Traje a definir.");
+  e("share").onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url: location.origin + location.pathname });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(location.origin + location.pathname); showModal("Link copiado", "O link do convite foi copiado."); }
+      else showModal("Compartilhar", location.origin + location.pathname);
+    } catch (err) {
+      if (err.name !== "AbortError") showModal("Compartilhar", location.origin + location.pathname);
+    }
+  };
+
+  // Música
+  const audio = e("music");
+  if (c.musica) audio.src = c.musica;
+  let playing = false;
+  e("musicControl").onclick = async () => {
+    if (playing) audio.pause();
+    else {
+      try { await audio.play(); }
+      catch { showModal("Música", "O arquivo de música não pôde ser reproduzido."); }
+    }
+    playing = !audio.paused;
+    e("musicControl").textContent = playing ? "♫ Pausar" : "♫ Música";
+  };
+
+  // Abertura: envelope animado revela o convite (sem vídeo neste template)
+  const light = e("transitionLight");
+  function brighten() { light.classList.remove("fade"); light.classList.add("lit"); }
+  function fade() { light.classList.remove("lit"); light.classList.add("fade"); }
+  let opened = false, finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    brighten();
+    setTimeout(() => {
+      e("opening").hidden = true;
+      e("invitation").hidden = false;
+      toggle("musicControl", !!c.musica);
+      window.scrollTo(0, 0);
+      fade();
+    }, 480);
+  }
+  e("envelope").onclick = () => {
+    if (opened) return;
+    opened = true;
+    e("envelope").classList.add("opened");
+    audio.play().then(() => {
+      playing = true;
+      e("musicControl").textContent = "♫ Pausar";
+    }).catch(() => {});
+    setTimeout(finish, 1400);
+  };
+
+  // Retorno da lista de presentes: volta direto ao convite, na posição do botão
+  e("giftList").addEventListener("click", () => {
+    try {
+      sessionStorage.setItem("conviteReturnScroll", String(window.scrollY));
+      sessionStorage.setItem("conviteReturn", "1");
+    } catch {}
+  });
+  if (new URLSearchParams(location.search).get("retorno") === "presentes") {
+    let restore = null;
+    try {
+      if (sessionStorage.getItem("conviteReturn") === "1") restore = Number(sessionStorage.getItem("conviteReturnScroll"));
+      sessionStorage.removeItem("conviteReturn");
+      sessionStorage.removeItem("conviteReturnScroll");
+    } catch {}
+    if (restore !== null) {
+      opened = true; finished = true;
+      e("opening").hidden = true;
+      e("invitation").hidden = false;
+      toggle("musicControl", !!c.musica);
+      history.replaceState(null, "", location.pathname);
+      const jump = () => e("giftList").scrollIntoView({ block: "center", behavior: "instant" });
+      requestAnimationFrame(jump);
+      window.addEventListener("load", jump, { once: true });
+    }
+  }
+
+  // Contagem regressiva
+  function countdown() {
+    if (!c.data) { set("countdownCaption", "Data do casamento ainda não definida."); return; }
+    const target = new Date(c.data + "T" + (/^([01]\d|2[0-3]):[0-5]\d$/.test(c.horario) ? c.horario : "19:00") + ":00-04:00").getTime();
+    if (!Number.isFinite(target)) { set("countdownCaption", "Data inválida."); return; }
+    const delta = Math.max(0, target - Date.now());
+    if (delta === 0) set("countdownCaption", "Chegou o grande dia!");
+    const s = Math.floor(delta / 1000);
+    set("days", String(Math.floor(s / 86400)).padStart(2, "0"));
+    set("hours", String(Math.floor(s / 3600) % 24).padStart(2, "0"));
+    set("minutes", String(Math.floor(s / 60) % 60).padStart(2, "0"));
+    set("seconds", String(s % 60).padStart(2, "0"));
+  }
+  countdown();
+  setInterval(countdown, 1000);
+})();
