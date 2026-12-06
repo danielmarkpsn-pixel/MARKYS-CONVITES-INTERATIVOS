@@ -5,7 +5,8 @@
 // vivo: o config montado é gravado em sessionStorage
 // ("markys_preview_config") e o template é carregado no iframe com
 // "?preview=1" — o assets/convite-loader.js lê esse config de lá.
-// O rascunho fica em localStorage ("markys_rascunho_<slug>").
+// O rascunho fica em sessionStorage ("markys_rascunho_<slug>"): dura
+// enquanto a aba estiver aberta e é apagado ao fechá-la.
 // Não há backend nesta etapa: o envio é um resumo por e-mail (mailto) e
 // os arquivos (fotos/música) só existem na prévia até o checkout (Etapa 4).
 
@@ -62,13 +63,21 @@ let slugAtual = (() => {
   return MODELOS.some((m) => m.id === pedido) ? pedido : MODELOS[0].id;
 })();
 let musicaArquivo = ""; // data URL do áudio enviado ("" = nenhum)
+// Migração de privacidade: versões anteriores salvavam o rascunho em
+// localStorage (permanente). Apaga qualquer rascunho antigo ao abrir a tela.
+try {
+  Object.keys(window.localStorage)
+    .filter((chave) => chave.indexOf("markys_rascunho_") === 0)
+    .forEach((chave) => window.localStorage.removeItem(chave));
+} catch (e) { /* ignore */ }
+
 let estado = carregarEstado(slugAtual);
 
 function carregarEstado(slug) {
   const base = Object.assign({}, MODELOS.find((m) => m.id === slug).demo);
   musicaArquivo = "";
   try {
-    const bruto = window.localStorage.getItem("markys_rascunho_" + slug);
+    const bruto = window.sessionStorage.getItem("markys_rascunho_" + slug);
     if (bruto) {
       const salvo = JSON.parse(bruto);
       CHAVES.forEach((chave) => {
@@ -86,12 +95,12 @@ function salvarRascunho() {
   timerRascunho = setTimeout(() => {
     const dados = Object.assign({}, estado, { musicaArquivo: musicaArquivo });
     try {
-      window.localStorage.setItem(chaveRascunho(), JSON.stringify(dados));
+      window.sessionStorage.setItem(chaveRascunho(), JSON.stringify(dados));
     } catch (e) {
       // Cota cheia (fotos/música grandes): tenta salvar sem o áudio enviado.
       try {
         const leve = Object.assign({}, dados, { musicaArquivo: "" });
-        window.localStorage.setItem(chaveRascunho(), JSON.stringify(leve));
+        window.sessionStorage.setItem(chaveRascunho(), JSON.stringify(leve));
         mostrarStatus("Rascunho salvo sem o arquivo de música (grande demais para o armazenamento do navegador).");
       } catch (e2) { /* rascunho indisponível neste navegador */ }
     }
@@ -350,7 +359,7 @@ $("#remover-fotoFinal").addEventListener("click", () => {
 
 $("#btn-atualizar").addEventListener("click", () => atualizarPrevia(true));
 $("#btn-limpar").addEventListener("click", () => {
-  try { window.localStorage.removeItem(chaveRascunho()); } catch (e) { /* ignore */ }
+  try { window.sessionStorage.removeItem(chaveRascunho()); } catch (e) { /* ignore */ }
   musicaArquivo = "";
   estado = Object.assign({}, modeloAtual().demo);
   $("#f-foto").value = "";
