@@ -14,8 +14,10 @@ const visual=document.querySelector("#preview-visual");
 const description=document.querySelector("#preview-description");
 function render(filter="todos"){
  cards.replaceChildren();
+ let cardIndex=0;
  for(const item of catalog.filter(x=>filter==="todos"||x.category===filter)){
   const article=document.createElement("article"); article.className="product";
+  article.style.animationDelay=(cardIndex*80)+"ms"; cardIndex++;
   const art=document.createElement("div"); art.className="art"; art.style.setProperty("--dark",item.dark);art.style.setProperty("--light",item.light);
   const cover=document.createElement("img");cover.className="cover";cover.src=item.cover;cover.alt="Prévia do convite "+item.name;cover.loading="lazy";cover.decoding="async";
   const catLabel=item.category==="15 anos"?"15 anos":item.category==="casamento"?"Casamento":"Aniversário";
@@ -43,3 +45,75 @@ document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",(
 document.querySelector("#close-preview").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});
 render();
+
+/* ---------- Movimento e interatividade ---------- */
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+
+/* Revelação ao rolar: adiciona .in quando o bloco entra na tela.
+   Sem IntersectionObserver ou com movimento reduzido, tudo nasce visível. */
+const revealEls=document.querySelectorAll(".reveal");
+if(reducedMotion.matches||!("IntersectionObserver" in window)){
+ revealEls.forEach(el=>el.classList.add("in"));
+}else{
+ const revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    const el=entry.target;
+    el.classList.add("in");
+    el.addEventListener("transitionend",()=>el.classList.add("done"),{once:true});
+    revealObserver.unobserve(el);
+   }
+  });
+ },{threshold:.15});
+ revealEls.forEach(el=>revealObserver.observe(el));
+}
+
+/* Header ganha sombra quando a página rola */
+const siteHeader=document.querySelector(".site-header");
+if(siteHeader){
+ const onScroll=()=>siteHeader.classList.toggle("scrolled",window.scrollY>8);
+ onScroll();
+ window.addEventListener("scroll",onScroll,{passive:true});
+}
+
+/* Parallax leve da colagem do hero: inclinação do conjunto + camadas com
+   profundidades diferentes, interpoladas via requestAnimationFrame.
+   Só com ponteiro fino (mouse/trackpad) e sem movimento reduzido. */
+const hero=document.querySelector(".hero");
+const collage=document.querySelector(".hero-collage");
+if(hero&&collage&&!reducedMotion.matches&&window.matchMedia("(pointer:fine)").matches){
+ const layers=[...collage.querySelectorAll("[data-depth]")].map(el=>({el,depth:parseFloat(el.dataset.depth)||0,x:0,y:0,tx:0,ty:0}));
+ let tiltX=0,tiltY=0,targetTiltX=0,targetTiltY=0,parallaxRunning=false;
+ function parallaxTick(){
+  tiltX+=(targetTiltX-tiltX)*.08;
+  tiltY+=(targetTiltY-tiltY)*.08;
+  collage.style.transform=`perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+  for(const layer of layers){
+   layer.x+=(layer.tx-layer.x)*.08;
+   layer.y+=(layer.ty-layer.y)*.08;
+   if(layer.el.classList.contains("seal")){
+    layer.el.style.transform=`translate3d(${layer.x.toFixed(1)}px,${layer.y.toFixed(1)}px,0)`;
+   }else{
+    layer.el.style.setProperty("--px",layer.x.toFixed(1)+"px");
+    layer.el.style.setProperty("--py",layer.y.toFixed(1)+"px");
+   }
+  }
+  const settled=Math.abs(targetTiltX-tiltX)<.02&&Math.abs(targetTiltY-tiltY)<.02&&layers.every(l=>Math.abs(l.tx-l.x)<.2&&Math.abs(l.ty-l.y)<.2);
+  if(!settled){requestAnimationFrame(parallaxTick);}else{parallaxRunning=false;}
+ }
+ function parallaxWake(){if(!parallaxRunning){parallaxRunning=true;requestAnimationFrame(parallaxTick);}}
+ hero.addEventListener("mousemove",event=>{
+  const rect=hero.getBoundingClientRect();
+  const relX=(event.clientX-rect.left)/rect.width-.5;
+  const relY=(event.clientY-rect.top)/rect.height-.5;
+  targetTiltX=-relY*5;
+  targetTiltY=relX*5;
+  layers.forEach(layer=>{layer.tx=relX*layer.depth;layer.ty=relY*layer.depth;});
+  parallaxWake();
+ });
+ hero.addEventListener("mouseleave",()=>{
+  targetTiltX=0;targetTiltY=0;
+  layers.forEach(layer=>{layer.tx=0;layer.ty=0;});
+  parallaxWake();
+ });
+}
