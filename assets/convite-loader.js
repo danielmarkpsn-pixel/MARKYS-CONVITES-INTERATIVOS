@@ -7,6 +7,9 @@
 // (window.MARKYS_API_BASE, definido pela loja quando o Worker estiver
 // em outro domínio; vazio = mesmo domínio) e carrega só o script.js.
 // Se a API falhar, cai para o config.js de demonstração.
+// Com "?preview=1": usa o config de prévia gravado pela tela de
+// personalização (personalizar.html) em sessionStorage
+// ("markys_preview_config"); sem um JSON válido, cai para o fluxo normal.
 (function () {
   "use strict";
 
@@ -27,7 +30,30 @@
     });
   }
 
-  var slug = new URLSearchParams(window.location.search).get("i");
+  var params = new URLSearchParams(window.location.search);
+
+  // Modo prévia (tela de personalização): tem prioridade sobre os demais.
+  if (params.get("preview") === "1") {
+    var previa = null;
+    try {
+      previa = JSON.parse(window.sessionStorage.getItem("markys_preview_config") || "null");
+    } catch (erro) {
+      previa = null;
+    }
+    if (previa && typeof previa === "object") {
+      var configPrevia = {};
+      CHAVES.forEach(function (chave) {
+        configPrevia[chave] = typeof previa[chave] === "string" ? previa[chave] : "";
+      });
+      window.CONVITE_CONFIG = configPrevia;
+      window.CONVITE_PREVIA = true;
+      carregarScript("script.js?v=1");
+      return;
+    }
+    // Sem config de prévia válido: segue o fluxo normal (demo ou "?i=").
+  }
+
+  var slug = params.get("i");
   if (!slug) {
     carregarDemo();
     return;
