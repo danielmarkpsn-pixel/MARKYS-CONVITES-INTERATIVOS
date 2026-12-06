@@ -38,3 +38,6 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 .envelope .paper em{font-size:2.6rem}
 .hint{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.35rem}
 .actions>a,.actions>button{letter-spacing:.04em}
+
+#guestArt{width:100%;height:auto;border-radius:10px;margin-top:14px;border:1px solid #d6b87777}
+#rsvpForm textarea{font:inherit}
