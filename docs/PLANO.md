@@ -47,3 +47,5 @@
 - Etapa 5 — Publicação e entrega automáticas, testes de segurança e lançamento.
 
 **Status da etapa 1:** apresentação visual estática. Não há pagamentos nem geração real de links, e nenhum modelo está disponível comercialmente.
+
+**Status da etapa 3 (2026-12-06):** código pronto e testado localmente — Worker + esquema D1 + seed dos 6 templates em `worker/`, painel administrativo em `admin/` e `assets/convite-loader.js` ligando os templates às instâncias via `?i=<slugPublico>` (18 testes locais passando). **Deploy pendente**: falta conectar a conta Cloudflare (criar o D1, aplicar schema/seed, definir o secret `ADMIN_TOKEN` e publicar o Worker — passo a passo em `worker/README.md`). Pagamentos seguem para a Etapa 4.
