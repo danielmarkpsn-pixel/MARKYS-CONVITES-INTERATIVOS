@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a"><meta name="description" content="Personalize seu convite MARKYS: preencha os dados, adicione fotos e música e veja a prévia ao vivo no modelo escolhido.">
+<title>Personalizar convite | MARKYS Convites</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="personalizar.css">
+</head>
+<body>
+<header class="site-header"><a class="logo" href="./" aria-label="MARKYS Convites">MARKYS<span class="dot">.</span><span class="sub">CONVITES</span></a><nav aria-label="Menu principal"><a href="./#modelos">Modelos</a><a href="./">Voltar à loja</a></nav></header>
+<main class="pz-main">
+<div class="pz-heading">
+<div class="ornament" aria-hidden="true"><span></span>✦<span></span></div>
+<p class="eyebrow">PERSONALIZE SEU CONVITE</p>
+<h1>Monte o seu convite</h1>
+<p>Preencha os dados, adicione fotos e música e acompanhe o resultado na prévia ao vivo, no modelo escolhido. Suas alterações ficam salvas como rascunho neste navegador.</p>
+<p class="pz-demo-note">Modo demonstração: por enquanto, o envio é feito por e-mail e o envio definitivo de arquivos (fotos e música) chega com o checkout, na próxima etapa da loja.</p>
+</div>
+<div class="pz-layout">
+<form id="pz-form" class="pz-form" novalidate>
+<section class="pz-card" aria-labelledby="pz-h-modelo">
+<h2 id="pz-h-modelo">1 · Modelo</h2>
+<div class="campo">
+<label for="f-modelo">Modelo do convite</label>
+<div class="pz-modelo-row">
+<select id="f-modelo" name="modelo"></select>
+<img id="modelo-cover" class="pz-modelo-cover" src="" alt="Capa do modelo selecionado" width="72" height="96">
+</div>
+<p class="ajuda">Ao trocar o modelo, a prévia é recarregada com os mesmos dados.</p>
+</div>
+</section>
+<section class="pz-card" aria-labelledby="pz-h-evento">
+<h2 id="pz-h-evento">2 · Dados do evento</h2>
+<div class="campo">
+<label for="f-nome" id="label-nome">Nome</label>
+<input id="f-nome" name="nome" type="text" maxlength="80" autocomplete="off">
+</div>
+<div class="pz-duo">
+<div class="campo">
+<label for="f-data">Data</label>
+<input id="f-data" name="data" type="date">
+</div>
+<div class="campo">
+<label for="f-horario">Horário</label>
+<input id="f-horario" name="horario" type="time">
+</div>
+</div>
+<div class="campo">
+<label for="f-local">Local</label>
+<input id="f-local" name="local" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Salão de festas, sítio, igreja…">
+</div>
+<div class="campo">
+<label for="f-endereco">Endereço</label>
+<input id="f-endereco" name="endereco" type="text" maxlength="200" autocomplete="off" placeholder="Rua, número, bairro, cidade">
+</div>
+<div class="campo">
+<label for="f-mapa">Localização (link do mapa ou endereço)</label>
+<input id="f-mapa" name="mapa" type="text" maxlength="400" autocomplete="off" placeholder="Cole um link do Google Maps ou digite o endereço">
+<p class="ajuda">Se você digitar só o endereço, montamos o link do Google Maps automaticamente.</p>
+</div>
+</section>
+<section class="pz-card" aria-labelledby="pz-h-detalhes">
+<h2 id="pz-h-detalhes">3 · Mensagem e detalhes</h2>
+<div class="campo">
+<label for="f-mensagem">Mensagem do convite</label>
+<textarea id="f-mensagem" name="mensagem" rows="3" maxlength="400"></textarea>
+</div>
+<div class="campo">
+<label for="f-traje">Dress code</label>
+<input id="f-traje" name="traje" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Traje de gala, esporte fino…">
+</div>
+<div class="campo">
+<label for="f-manual">Manual do convidado</label>
+<textarea id="f-manual" name="manual" rows="4" maxlength="600" placeholder="Orientações para os convidados: confirmação de presença, horário de chegada, estacionamento…"></textarea>
+</div>
+</section>
+<section class="pz-card" aria-labelledby="pz-h-midia">
+<h2 id="pz-h-midia">4 · Fotos e música</h2>
+<div class="campo">
+<label for="f-foto">Foto principal</label>
+<div class="pz-upload">
+<img id="thumb-foto" class="pz-thumb" src="" alt="Miniatura da foto principal" hidden>
+<div class="pz-upload-acoes">
+<input id="f-foto" name="foto" type="file" accept="image/*">
+<button type="button" class="pz-mini" id="remover-foto" hidden>Remover foto enviada</button>
+</div>
+</div>
+<p class="ajuda">A imagem é reduzida automaticamente (máx. 1200px) para caber na prévia.</p>
+</div>
+<div class="campo">
+<label for="f-fotoFinal">Foto de encerramento</label>
+<div class="pz-upload">
+<img id="thumb-fotoFinal" class="pz-thumb" src="" alt="Miniatura da foto de encerramento" hidden>
+<div class="pz-upload-acoes">
+<input id="f-fotoFinal" name="fotoFinal" type="file" accept="image/*">
+<button type="button" class="pz-mini" id="remover-fotoFinal" hidden>Remover foto enviada</button>
+</div>
+</div>
+</div>
+<div class="campo">
+<label for="f-musica-url">Música — link (URL)</label>
+<input id="f-musica-url" name="musicaUrl" type="url" maxlength="500" autocomplete="off" placeholder="https://…/musica.mp3">
+</div>
+<div class="campo">
+<label for="f-musica-arquivo">Música — ou envie o arquivo de áudio</label>
+<input id="f-musica-arquivo" name="musicaArquivo" type="file" accept="audio/*">
+<p class="ajuda" id="musica-info">Arquivo de até 4 MB. Se enviar um arquivo, ele tem prioridade sobre o link.</p>
+</div>
+</section>
+<section class="pz-card" aria-labelledby="pz-h-pix">
+<h2 id="pz-h-pix">5 · Sugestão de presente (Pix)</h2>
+<div class="pz-duo">
+<div class="campo">
+<label for="f-pix">Chave Pix</label>
+<input id="f-pix" name="pix" type="text" maxlength="120" autocomplete="off" placeholder="E-mail, telefone, CPF ou chave aleatória">
+</div>
+<div class="campo">
+<label for="f-pixValor">Valor sugerido</label>
+<input id="f-pixValor" name="pixValor" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: R$ 50">
+</div>
+</div>
+<p class="ajuda">Opcional: exibido na lista de presentes do convite como sugestão de presente em Pix.</p>
+</section>
+<p id="pz-erro" class="pz-erro" role="alert" hidden></p>
+<p id="pz-status" class="pz-status" role="status" aria-live="polite"></p>
+<div class="pz-actions">
+<button type="button" class="btn btn-primary" id="btn-atualizar">Atualizar prévia</button>
+<button type="button" class="btn btn-ghost-dark" id="btn-limpar">Limpar rascunho</button>
+</div>
+<div class="pz-envio">
+<button type="button" class="btn btn-primary btn-enviar" id="btn-enviar">Enviar dados para a MARKYS</button>
+<p class="pz-aviso">Ao enviar, seu programa de e-mail abre com um resumo dos dados em texto. As fotos e a música que você vê na prévia ficam salvas só neste navegador por enquanto — o envio definitivo dos arquivos chega com o checkout (Etapa 4) da loja.</p>
+</div>
+</form>
+<aside class="pz-preview" aria-labelledby="pz-h-previa">
+<h2 id="pz-h-previa">Prévia ao vivo</h2>
+<div class="pz-phone">
+<iframe id="pz-iframe" title="Prévia do convite no modelo escolhido" loading="lazy"></iframe>
+</div>
+<button type="button" class="btn btn-primary" id="btn-full">Abrir em tela cheia</button>
+<p class="ajuda">Toque no envelope dentro da prévia para abrir o convite, como o convidado fará.</p>
+</aside>
+</div>
+</main>
+<footer><span>MARKYS CONVITES</span><span>Convites digitais interativos · Projeto em desenvolvimento</span></footer>
+<script src="personalizar.js" defer></script>
+</body>
+</html>

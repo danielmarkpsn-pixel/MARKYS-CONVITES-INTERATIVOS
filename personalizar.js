@@ -1,0 +1,368 @@
+"use strict";
+
+// Tela de personalização do convite (modo demonstração).
+// O cliente preenche os dados, adiciona fotos e música e vê a prévia ao
+// vivo: o config montado é gravado em sessionStorage
+// ("markys_preview_config") e o template é carregado no iframe com
+// "?preview=1" — o assets/convite-loader.js lê esse config de lá.
+// O rascunho fica em localStorage ("markys_rascunho_<slug>").
+// Não há backend nesta etapa: o envio é um resumo por e-mail (mailto) e
+// os arquivos (fotos/música) só existem na prévia até o checkout (Etapa 4).
+
+// Modelos do catálogo e seus dados de demonstração (espelham app.js e o
+// config.js de cada template; são o ponto de partida do formulário).
+const MODELOS = [
+  { id: "floresta-encantada", name: "Floresta Encantada", category: "15 anos",
+    demo: { nome: "Isabella", data: "2027-06-20", horario: "19:00", local: "Espaço de Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite encantada espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue no horário indicado.", traje: "Esporte fino", musica: "", foto: "", fotoFinal: "" } },
+  { id: "princesa-real", name: "Princesa Real", category: "15 anos",
+    demo: { nome: "Sofia", data: "2027-08-14", horario: "19:00", local: "Salão Real Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de conto de fadas espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de gala — tons de rosa e dourado são bem-vindos", musica: "", foto: "assets/debutante.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "jardim-dos-sonhos", name: "Jardim dos Sonhos", category: "casamento",
+    demo: { nome: "Alice & Rafael", data: "2027-09-18", horario: "16:00", local: "Jardim Botânico Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Dois corações, um só jardim onde o amor floresce.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A cerimônia será ao ar livre.", traje: "Esporte fino — tons claros são bem-vindos", musica: "", foto: "assets/casal.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "black-and-gold", name: "Black & Gold", category: "aniversário",
+    demo: { nome: "Lucas", data: "2027-12-11", horario: "20:00", local: "Espaço Black Gold (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de gala espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Black tie — preto e dourado", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "noite-encantada", name: "Noite Encantada", category: "15 anos",
+    demo: { nome: "Valentina", data: "2027-10-09", horario: "19:00", local: "Salão Estrela da Noite (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de estrelas espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de gala — azul e prata são bem-vindos", musica: "", foto: "assets/debutante.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "amor-eterno", name: "Amor Eterno", category: "casamento",
+    demo: { nome: "Gabriel & Helena", data: "2027-11-20", horario: "17:00", local: "Espaço Roseira Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "O amor que floresce para sempre.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A cerimônia será ao ar livre.", traje: "Esporte fino — tons terrosos são bem-vindos", musica: "", foto: "assets/casal.webp", fotoFinal: "assets/encerramento.webp" } }
+];
+
+const CHAVES = ["nome", "data", "horario", "local", "endereco", "mensagem",
+  "mapa", "pix", "pixValor", "manual", "traje", "musica", "foto", "fotoFinal"];
+// Campos de texto simples ligados por id "f-<chave>" (musica é tratada à parte).
+const CAMPOS_TEXTO = ["nome", "data", "horario", "local", "endereco", "mapa",
+  "mensagem", "traje", "manual", "pix", "pixValor"];
+const LIMITE_MUSICA = 4 * 1024 * 1024; // 4 MB
+const CHAVE_PREVIA = "markys_preview_config";
+
+const $ = (seletor) => document.querySelector(seletor);
+const selectModelo = $("#f-modelo");
+const coverModelo = $("#modelo-cover");
+const iframe = $("#pz-iframe");
+const erroEl = $("#pz-erro");
+const statusEl = $("#pz-status");
+const musicaInfo = $("#musica-info");
+const inputMusicaArquivo = $("#f-musica-arquivo");
+
+function modeloAtual() {
+  return MODELOS.find((m) => m.id === slugAtual) || MODELOS[0];
+}
+function rotuloNome() {
+  const categoria = modeloAtual().category;
+  if (categoria === "casamento") return "Nome do casal";
+  if (categoria === "aniversário") return "Nome do aniversariante";
+  return "Nome da debutante";
+}
+function chaveRascunho() {
+  return "markys_rascunho_" + slugAtual;
+}
+
+/* ---------- Estado ---------- */
+let slugAtual = (() => {
+  const pedido = new URLSearchParams(window.location.search).get("modelo");
+  return MODELOS.some((m) => m.id === pedido) ? pedido : MODELOS[0].id;
+})();
+let musicaArquivo = ""; // data URL do áudio enviado ("" = nenhum)
+let estado = carregarEstado(slugAtual);
+
+function carregarEstado(slug) {
+  const base = Object.assign({}, MODELOS.find((m) => m.id === slug).demo);
+  musicaArquivo = "";
+  try {
+    const bruto = window.localStorage.getItem("markys_rascunho_" + slug);
+    if (bruto) {
+      const salvo = JSON.parse(bruto);
+      CHAVES.forEach((chave) => {
+        if (typeof salvo[chave] === "string") base[chave] = salvo[chave];
+      });
+      if (typeof salvo.musicaArquivo === "string") musicaArquivo = salvo.musicaArquivo;
+    }
+  } catch (e) { /* sem rascunho legível: usa a demonstração */ }
+  return base;
+}
+
+let timerRascunho = null;
+function salvarRascunho() {
+  clearTimeout(timerRascunho);
+  timerRascunho = setTimeout(() => {
+    const dados = Object.assign({}, estado, { musicaArquivo: musicaArquivo });
+    try {
+      window.localStorage.setItem(chaveRascunho(), JSON.stringify(dados));
+    } catch (e) {
+      // Cota cheia (fotos/música grandes): tenta salvar sem o áudio enviado.
+      try {
+        const leve = Object.assign({}, dados, { musicaArquivo: "" });
+        window.localStorage.setItem(chaveRascunho(), JSON.stringify(leve));
+        mostrarStatus("Rascunho salvo sem o arquivo de música (grande demais para o armazenamento do navegador).");
+      } catch (e2) { /* rascunho indisponível neste navegador */ }
+    }
+  }, 350);
+}
+
+/* ---------- Mensagens ---------- */
+let timerStatus = null;
+function mostrarStatus(texto) {
+  statusEl.textContent = texto;
+  clearTimeout(timerStatus);
+  timerStatus = setTimeout(() => { statusEl.textContent = ""; }, 6000);
+}
+function mostrarErro(texto) {
+  erroEl.textContent = texto;
+  erroEl.hidden = false;
+}
+function ocultarErro() {
+  erroEl.textContent = "";
+  erroEl.hidden = true;
+}
+
+/* ---------- Config e prévia ---------- */
+function montarConfig() {
+  const cfg = {};
+  CHAVES.forEach((chave) => { cfg[chave] = typeof estado[chave] === "string" ? estado[chave] : ""; });
+  // Localização: se não for um link, monta a busca do Google Maps.
+  const mapa = cfg.mapa.trim();
+  if (mapa && !/^https?:\/\//i.test(mapa)) {
+    cfg.mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapa);
+  }
+  // Música: o arquivo enviado tem prioridade sobre o link.
+  cfg.musica = musicaArquivo || cfg.musica.trim();
+  return cfg;
+}
+
+function urlPrevia() {
+  return "templates/" + slugAtual + "/index.html?preview=1";
+}
+
+function atualizarPrevia(avisar) {
+  const cfg = montarConfig();
+  if (avisar && !cfg.data) {
+    mostrarErro("A data do evento está vazia — a contagem regressiva da prévia pode não aparecer. A prévia foi atualizada mesmo assim.");
+  } else if (avisar) {
+    ocultarErro();
+  }
+  try {
+    window.sessionStorage.setItem(CHAVE_PREVIA, JSON.stringify(cfg));
+  } catch (e) {
+    // Áudio grande demais para o sessionStorage: grava a prévia sem ele.
+    try {
+      const leve = Object.assign({}, cfg, { musica: (estado.musica || "").trim() });
+      window.sessionStorage.setItem(CHAVE_PREVIA, JSON.stringify(leve));
+      mostrarErro("O arquivo de música é grande demais para a prévia; ela foi atualizada sem o áudio enviado (o link de música, se houver, continua valendo).");
+    } catch (e2) {
+      mostrarErro("Não foi possível gravar a prévia neste navegador (armazenamento cheio). Tente remover a música ou usar fotos menores.");
+      return;
+    }
+  }
+  // Recarrega o iframe mesmo se a URL for a mesma.
+  iframe.src = "about:blank";
+  setTimeout(() => { iframe.src = urlPrevia(); }, 30);
+  mostrarStatus("Prévia atualizada com os dados do formulário.");
+}
+
+let timerPrevia = null;
+function agendarPrevia() {
+  clearTimeout(timerPrevia);
+  timerPrevia = setTimeout(() => atualizarPrevia(false), 900);
+}
+
+/* ---------- Formulário ---------- */
+function preencherFormulario() {
+  CAMPOS_TEXTO.forEach((chave) => {
+    const el = $("#f-" + chave);
+    if (el) el.value = estado[chave] || "";
+  });
+  $("#f-musica-url").value = estado.musica || "";
+  atualizarThumb("foto");
+  atualizarThumb("fotoFinal");
+  atualizarInfoMusica();
+}
+
+function atualizarThumb(chave) {
+  const img = $("#thumb-" + chave);
+  const botao = $("#remover-" + chave);
+  const enviada = typeof estado[chave] === "string" && estado[chave].indexOf("data:") === 0;
+  if (enviada) {
+    img.src = estado[chave];
+    img.hidden = false;
+  } else {
+    img.hidden = true;
+    img.removeAttribute("src");
+  }
+  botao.hidden = !enviada;
+}
+
+function atualizarInfoMusica() {
+  musicaInfo.textContent = musicaArquivo
+    ? "Arquivo de música carregado: ele toca na prévia e tem prioridade sobre o link."
+    : "Arquivo de até 4 MB. Se enviar um arquivo, ele tem prioridade sobre o link.";
+}
+
+function aplicarModelo() {
+  $("#label-nome").textContent = rotuloNome();
+  coverModelo.src = "assets/capas/" + slugAtual + ".webp";
+  preencherFormulario();
+}
+
+/* ---------- Fotos (redução via canvas) ---------- */
+function processarFoto(arquivo, chave) {
+  if (!arquivo) return;
+  if (arquivo.type.indexOf("image/") !== 0) {
+    mostrarErro("O arquivo selecionado não é uma imagem. Escolha um arquivo de imagem (JPG, PNG, WebP…).");
+    return;
+  }
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const largura = img.naturalWidth || img.width;
+      const altura = img.naturalHeight || img.height;
+      const escala = Math.min(1, 1200 / largura);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(largura * escala));
+      canvas.height = Math.max(1, Math.round(altura * escala));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      let url = canvas.toDataURL("image/webp", 0.82);
+      if (url.indexOf("data:image/webp") !== 0) url = canvas.toDataURL("image/jpeg", 0.82);
+      estado[chave] = url;
+      atualizarThumb(chave);
+      salvarRascunho();
+      agendarPrevia();
+      ocultarErro();
+      mostrarStatus("Foto atualizada. Veja o resultado na prévia.");
+    };
+    img.onerror = () => mostrarErro("Não foi possível ler essa imagem. Tente outro arquivo.");
+    img.src = leitor.result;
+  };
+  leitor.onerror = () => mostrarErro("Não foi possível ler o arquivo de imagem.");
+  leitor.readAsDataURL(arquivo);
+}
+
+/* ---------- Música (arquivo) ---------- */
+function processarMusica(arquivo) {
+  if (!arquivo) return;
+  if (arquivo.size > LIMITE_MUSICA) {
+    mostrarErro("O arquivo de música tem " + (arquivo.size / 1048576).toFixed(1) +
+      " MB e passa do limite de 4 MB para a prévia. Envie um arquivo menor ou use o campo de link.");
+    inputMusicaArquivo.value = "";
+    return;
+  }
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    musicaArquivo = String(leitor.result);
+    atualizarInfoMusica();
+    salvarRascunho();
+    agendarPrevia();
+    ocultarErro();
+    mostrarStatus("Música carregada. Ela toca na prévia do convite.");
+  };
+  leitor.onerror = () => mostrarErro("Não foi possível ler o arquivo de música.");
+  leitor.readAsDataURL(arquivo);
+}
+
+/* ---------- Envio (demonstração, por e-mail) ---------- */
+function formatarData(iso) {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return partes ? partes[3] + "/" + partes[2] + "/" + partes[1] : (iso || "");
+}
+
+function enviarEmail() {
+  const modelo = modeloAtual();
+  const cfg = montarConfig();
+  const temFotoEnviada = cfg.foto.indexOf("data:") === 0 || cfg.fotoFinal.indexOf("data:") === 0;
+  const linhas = [
+    "Modelo escolhido: " + modelo.name + " (" + modelo.id + ")",
+    "Nome: " + (cfg.nome || "—"),
+    "Data: " + (formatarData(cfg.data) || "—"),
+    "Horário: " + (cfg.horario || "—"),
+    "Local: " + (cfg.local || "—"),
+    "Endereço: " + (cfg.endereco || "—"),
+    "Localização (mapa): " + (cfg.mapa || "—"),
+    "Mensagem: " + (cfg.mensagem || "—"),
+    "Dress code: " + (cfg.traje || "—"),
+    "Manual do convidado: " + (cfg.manual || "—"),
+    "Chave Pix (sugestão de presente): " + (cfg.pix || "—"),
+    "Valor sugerido (Pix): " + (cfg.pixValor || "—"),
+    "Música: " + (musicaArquivo ? "arquivo enviado pelo cliente (o envio definitivo do arquivo chega com o checkout)" : (cfg.musica || "—")),
+    "Fotos: " + (temFotoEnviada ? "fotos enviadas pelo cliente (o envio definitivo dos arquivos chega com o checkout)" : "fotos de demonstração do modelo"),
+    "",
+    "Enviado pela tela de personalização da loja MARKYS (modo demonstração)."
+  ];
+  const assunto = "Personalização do convite " + modelo.name + " — " + (cfg.nome || "sem nome");
+  window.location.href = "mailto:danielmarkpsn@gmail.com?subject=" +
+    encodeURIComponent(assunto) + "&body=" + encodeURIComponent(linhas.join("\n"));
+  mostrarStatus("Abrimos seu programa de e-mail com o resumo dos dados. É só revisar e enviar.");
+}
+
+/* ---------- Inicialização e eventos ---------- */
+MODELOS.forEach((modelo) => {
+  const opt = document.createElement("option");
+  opt.value = modelo.id;
+  opt.textContent = modelo.name + " · " + (modelo.category === "casamento" ? "Casamento" : modelo.category === "aniversário" ? "Aniversário" : "15 anos");
+  selectModelo.appendChild(opt);
+});
+selectModelo.value = slugAtual;
+aplicarModelo();
+atualizarPrevia(false);
+
+selectModelo.addEventListener("change", () => {
+  slugAtual = selectModelo.value;
+  estado = carregarEstado(slugAtual);
+  $("#f-foto").value = "";
+  $("#f-fotoFinal").value = "";
+  inputMusicaArquivo.value = "";
+  aplicarModelo();
+  atualizarPrevia(false);
+  mostrarStatus("Modelo trocado para " + modeloAtual().name + ". A prévia foi recarregada com os dados salvos dele.");
+});
+
+CAMPOS_TEXTO.forEach((chave) => {
+  const el = $("#f-" + chave);
+  if (!el) return;
+  el.addEventListener("input", () => {
+    estado[chave] = el.value;
+    salvarRascunho();
+    agendarPrevia();
+  });
+});
+$("#f-musica-url").addEventListener("input", (evento) => {
+  estado.musica = evento.target.value;
+  salvarRascunho();
+  agendarPrevia();
+});
+$("#f-foto").addEventListener("change", (evento) => processarFoto(evento.target.files[0], "foto"));
+$("#f-fotoFinal").addEventListener("change", (evento) => processarFoto(evento.target.files[0], "fotoFinal"));
+inputMusicaArquivo.addEventListener("change", (evento) => processarMusica(evento.target.files[0]));
+$("#remover-foto").addEventListener("click", () => {
+  estado.foto = modeloAtual().demo.foto;
+  $("#f-foto").value = "";
+  atualizarThumb("foto");
+  salvarRascunho();
+  agendarPrevia();
+  mostrarStatus("Foto principal enviada removida; a prévia voltou à foto de demonstração do modelo.");
+});
+$("#remover-fotoFinal").addEventListener("click", () => {
+  estado.fotoFinal = modeloAtual().demo.fotoFinal;
+  $("#f-fotoFinal").value = "";
+  atualizarThumb("fotoFinal");
+  salvarRascunho();
+  agendarPrevia();
+  mostrarStatus("Foto de encerramento enviada removida; a prévia voltou à foto de demonstração do modelo.");
+});
+
+$("#btn-atualizar").addEventListener("click", () => atualizarPrevia(true));
+$("#btn-full").addEventListener("click", () => {
+  atualizarPrevia(false);
+  window.open(urlPrevia(), "_blank");
+});
+$("#btn-limpar").addEventListener("click", () => {
+  try { window.localStorage.removeItem(chaveRascunho()); } catch (e) { /* ignore */ }
+  musicaArquivo = "";
+  estado = Object.assign({}, modeloAtual().demo);
+  $("#f-foto").value = "";
+  $("#f-fotoFinal").value = "";
+  inputMusicaArquivo.value = "";
+  preencherFormulario();
+  atualizarPrevia(false);
+  ocultarErro();
+  mostrarStatus("Rascunho apagado. O formulário voltou aos dados de demonstração do modelo " + modeloAtual().name + ".");
+});
+$("#btn-enviar").addEventListener("click", enviarEmail);
