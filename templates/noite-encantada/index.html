@@ -93,6 +93,13 @@
 <label style="display:block;padding:8px 0"><input type="radio" name="attendance" value="sim" required> Irei participar</label>
 <label style="display:block;padding:8px 0"><input type="radio" name="attendance" value="nao" required> Não poderei participar</label>
 </fieldset>
+<label for="guestCompanions">Quantidade de acompanhantes</label>
+<input id="guestCompanions" name="companions" type="number" min="0" max="10" value="0" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 16px;border:1px solid #b49a54;border-radius:8px">
+<label for="guestDietary">Restrição alimentar ou alergia? (opcional)</label>
+<input id="guestDietary" name="dietary" maxlength="200" placeholder="Ex.: vegetariano, alergia a amendoim" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 16px;border:1px solid #b49a54;border-radius:8px">
+<label for="guestMessage">Mensagem para os anfitriões (opcional)</label>
+<textarea id="guestMessage" name="guestMessage" maxlength="500" rows="3" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 16px;border:1px solid #b49a54;border-radius:8px"></textarea>
+<p id="rsvpDeadline" style="font-size:.85rem"></p>
 <button type="submit" style="width:100%;padding:12px;background:#1c315a;color:white;border:0;border-radius:8px">Enviar confirmação</button>
 <p style="font-size:.8rem">Sua resposta será registrada na lista de convidados.</p>
 </form>
