@@ -37,3 +37,17 @@ body{background:#031711}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 .royal-title:before,.royal-title:after{content:"✦";position:absolute;color:#fff0b1;font-size:18px;text-shadow:0 0 12px #ffe18a;pointer-events:none;animation:royalSpark 3s ease-in-out infinite alternate}
 .royal-title:before{left:5%;top:32%}.royal-title:after{right:5%;top:55%;animation-delay:1s}
 @keyframes royalSpark{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.15)}}
+
+
+/* Detalhes do tema: fotos incorporadas com degradê (sem emendas), ícones na paleta do modelo e adornos temáticos */
+.final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%)}
+.portrait-photo{-webkit-mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%);mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%)}
+#guestArt{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 94%,transparent 100%)}
+.actions>a img,.actions>button img{filter:drop-shadow(0 3px 6px #0006)}
+.invitation{position:relative}
+.invitation::before,.invitation::after{content:"❧";position:absolute;top:14px;font-size:1.5rem;color:var(--gold);opacity:.75;pointer-events:none}
+.invitation::before{left:16px}
+.invitation::after{right:16px}
+.invitation h3::before{content:"❧";font-size:.55em;vertical-align:.45em;margin-right:.5em;color:var(--gold)}
+.invitation h3::after{content:"❧";font-size:.55em;vertical-align:.45em;margin-left:.5em;color:var(--gold)}
+.divider{letter-spacing:.45em;text-shadow:0 0 12px var(--gold)}

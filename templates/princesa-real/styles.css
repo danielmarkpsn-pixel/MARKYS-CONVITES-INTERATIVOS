@@ -41,3 +41,17 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 
 #guestArt{width:100%;height:auto;border-radius:10px;margin-top:14px;border:1px solid #d6b87777}
 #rsvpForm textarea{font:inherit}
+
+
+/* Detalhes do tema: fotos incorporadas com degradê (sem emendas), ícones na paleta do modelo e adornos temáticos */
+.final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%)}
+.portrait-photo{-webkit-mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%);mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%)}
+#guestArt{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 94%,transparent 100%)}
+.actions>a img,.actions>button img{filter:sepia(.55) hue-rotate(255deg) saturate(1.15) drop-shadow(0 3px 6px #0006)}
+.invitation{position:relative}
+.invitation::before,.invitation::after{content:"♛";position:absolute;top:14px;font-size:1.5rem;color:var(--gold);opacity:.75;pointer-events:none}
+.invitation::before{left:16px}
+.invitation::after{right:16px}
+.invitation h3::before{content:"♛";font-size:.55em;vertical-align:.45em;margin-right:.5em;color:var(--gold)}
+.invitation h3::after{content:"♛";font-size:.55em;vertical-align:.45em;margin-left:.5em;color:var(--gold)}
+.divider{letter-spacing:.45em;text-shadow:0 0 12px var(--gold)}
