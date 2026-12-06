@@ -1,0 +1,78 @@
+/* Tela de personalização do convite — complementa styles.css da vitrine
+   (mesma paleta azul-marinho/preto fosco/branco e fontes Playfair + Jost). */
+
+.pz-main{max-width:1240px;margin:auto;padding:56px clamp(20px,5vw,64px) 84px}
+.pz-heading{text-align:center;max-width:760px;margin:0 auto 44px}
+.pz-heading h1{font-family:var(--font-display);font-weight:500;font-size:clamp(36px,4vw,50px);margin:14px 0 14px}
+.pz-heading>p:not(.eyebrow){line-height:1.7;color:var(--muted);margin:0}
+.pz-demo-note{margin:18px auto 0!important;max-width:640px;font-size:13.5px;background:#eef3f9;border:1px solid #d3dce6;border-radius:12px;padding:12px 16px;color:var(--navy)!important}
+
+.pz-layout{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:clamp(28px,4vw,56px);align-items:start}
+
+/* ---------- Formulário ---------- */
+.pz-form{display:flex;flex-direction:column;gap:22px;min-width:0}
+.pz-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:26px 28px;box-shadow:0 8px 30px rgba(11,31,58,.05)}
+.pz-card h2{font-family:var(--font-display);font-weight:600;font-size:22px;margin:0 0 20px;color:var(--navy)}
+.campo{margin-bottom:18px}
+.campo:last-child{margin-bottom:0}
+.campo label{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
+.campo input[type="text"],.campo input[type="date"],.campo input[type="time"],.campo input[type="url"],.campo select,.campo textarea{
+  width:100%;font:inherit;font-size:15.5px;color:var(--navy);
+  background:var(--bg);border:1px solid #c9d5e2;border-radius:10px;padding:12px 14px;
+  transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
+}
+.campo textarea{resize:vertical;line-height:1.55}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--navy-mid);box-shadow:0 0 0 3px rgba(46,102,171,.22)}
+.campo input[type="file"]{font:inherit;font-size:14px;color:var(--navy);width:100%}
+.campo input[type="file"]::file-selector-button{font:inherit;font-size:13px;font-weight:600;letter-spacing:.03em;border:1px solid #a7bcd2;background:#fff;border-radius:8px;padding:9px 14px;margin-right:12px;cursor:pointer;color:var(--navy)}
+.campo input[type="file"]::file-selector-button:hover{background:#eef3f9}
+.ajuda{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.55}
+.pz-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pz-duo .campo{margin-bottom:18px}
+
+.pz-modelo-row{display:flex;align-items:center;gap:16px}
+.pz-modelo-row select{flex:1}
+.pz-modelo-cover{width:72px;height:96px;object-fit:cover;border-radius:10px;border:1px solid rgba(185,199,216,.8);box-shadow:0 10px 22px rgba(11,31,58,.18);background:var(--navy-deep)}
+
+.pz-upload{display:flex;gap:16px;align-items:flex-start}
+.pz-thumb{width:84px;height:104px;object-fit:cover;border-radius:10px;border:1px solid rgba(185,199,216,.8);box-shadow:0 8px 18px rgba(11,31,58,.15)}
+.pz-upload-acoes{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pz-mini{font:inherit;font-size:12.5px;font-weight:600;border:1px solid #d9a7a7;background:#fdf3f3;color:#8c3030;border-radius:8px;padding:7px 12px;cursor:pointer}
+.pz-mini:hover{background:#fbe7e7}
+
+.pz-erro{background:#fdf3f3;border:1px solid #e3b3b3;color:#8c3030;border-radius:12px;padding:13px 16px;font-size:14px;margin:0;line-height:1.55}
+.pz-status{font-size:14px;color:var(--navy-mid);font-weight:500;margin:0;min-height:1.2em}
+
+.pz-actions{display:flex;flex-wrap:wrap;gap:14px}
+.btn-ghost-dark{border:1px solid var(--navy-mid);color:var(--navy);background:transparent}
+.btn-ghost-dark:hover{background:#eef3f9;transform:translateY(-2px)}
+.pz-envio{border-top:1px solid #e2e8f0;padding-top:22px}
+.btn-enviar{width:100%;text-align:center}
+.pz-aviso{font-size:13px;line-height:1.65;color:var(--muted);margin:14px 0 0}
+
+/* ---------- Prévia (moldura de celular) ---------- */
+.pz-preview{position:sticky;top:96px;text-align:center}
+.pz-preview h2{font-family:var(--font-display);font-weight:600;font-size:24px;margin:0 0 20px}
+.pz-phone{
+  width:min(390px,100%);margin:0 auto 20px;
+  border:11px solid var(--black);border-radius:40px;
+  background:var(--black);
+  box-shadow:0 34px 60px rgba(5,12,24,.35),0 0 0 1px rgba(185,199,216,.5);
+  overflow:hidden;
+}
+.pz-phone iframe{display:block;width:100%;height:640px;border:0;background:#fff}
+.pz-preview .ajuda{max-width:340px;margin:12px auto 0}
+
+/* ---------- Responsivo ---------- */
+@media(max-width:1020px){
+  .pz-layout{grid-template-columns:1fr}
+  .pz-preview{position:static;order:2}
+}
+@media(max-width:600px){
+  .pz-main{padding:40px 16px 64px}
+  .pz-card{padding:22px 18px}
+  .pz-duo{grid-template-columns:1fr}
+  .pz-duo .campo{margin-bottom:18px}
+  .pz-phone iframe{height:560px}
+  .pz-actions .btn{flex:1;text-align:center}
+}
