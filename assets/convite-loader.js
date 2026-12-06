@@ -30,7 +30,50 @@
     });
   }
 
-  var params = new URLSearchParams(window.location.search);
+    // Proteção do convite em produção (modo prévia): marca d'água visível
+  // sobre todo o convite e o máximo de bloqueios contra cópia indevida —
+  // sem menu de contexto, sem arrastar imagens/vídeo, sem seleção/cópia
+  // fora dos campos de formulário e sem os atalhos comuns de salvar,
+  // imprimir, ver código-fonte e abrir ferramentas de desenvolvedor.
+  // (Nenhuma trava web é absoluta; isto barra a cópia casual.)
+  function protegerPrevia() {
+    var estilo = document.createElement("style");
+    estilo.textContent =
+      "html{-webkit-touch-callout:none}" +
+      "body{-webkit-user-select:none;user-select:none}" +
+      "input,textarea,select{-webkit-user-select:text;user-select:text}" +
+      "img,video{-webkit-user-drag:none;user-drag:none}";
+    document.head.appendChild(estilo);
+
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'>" +
+      "<text x='16' y='165' transform='rotate(-30 150 150)' font-family='Arial, sans-serif' " +
+      "font-size='22' font-weight='700' letter-spacing='6' fill='#ffffff' fill-opacity='0.30'>" +
+      "MARKYS \u2022 PR\u00c9VIA</text></svg>";
+    var marca = document.createElement("div");
+    marca.setAttribute("aria-hidden", "true");
+    marca.style.cssText =
+      "position:fixed;inset:0;z-index:2147483000;pointer-events:none;" +
+      "background-repeat:repeat;background-size:300px 300px;" +
+      "background-image:url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+    document.body.appendChild(marca);
+
+    function emCampo(ev) {
+      var tag = (ev.target && ev.target.tagName) || "";
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    }
+    document.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+    document.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+    document.addEventListener("copy", function (ev) { if (!emCampo(ev)) ev.preventDefault(); });
+    document.addEventListener("selectstart", function (ev) { if (!emCampo(ev)) ev.preventDefault(); });
+    document.addEventListener("keydown", function (ev) {
+      var k = (ev.key || "").toLowerCase();
+      if ((ev.ctrlKey || ev.metaKey) && ["s", "u", "p"].indexOf(k) !== -1) ev.preventDefault();
+      if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && ["i", "j", "c", "k"].indexOf(k) !== -1) ev.preventDefault();
+      if (k === "f12") ev.preventDefault();
+    });
+  }
+
+var params = new URLSearchParams(window.location.search);
 
   // Modo prévia (tela de personalização): tem prioridade sobre os demais.
   if (params.get("preview") === "1") {
@@ -47,6 +90,7 @@
       });
       window.CONVITE_CONFIG = configPrevia;
       window.CONVITE_PREVIA = true;
+      protegerPrevia();
       carregarScript("script.js?v=1");
       return;
     }
