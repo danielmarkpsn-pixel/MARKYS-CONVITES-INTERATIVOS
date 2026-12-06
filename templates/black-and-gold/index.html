@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5e3053">
+<title>Convite Especial • Aniversário</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Você recebeu um convite especial. Toque no envelope para abrir.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Convite Especial • Aniversário">
+<meta property="og:description" content="Você recebeu um convite especial. Toque no envelope para abrir.">
+<meta property="og:image" content="assets/abertura.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/abertura.webp">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<aside style="position:relative;z-index:10;text-align:center;padding:10px;background:#5e3053;color:#ffe6a7">Demonstração • dados fictícios • <a href="../../index.html" style="color:inherit">Voltar à loja</a></aside>
+<button class="music-control" id="musicControl" hidden>♫ Música</button>
+<audio id="music" loop preload="metadata"></audio>
+<main>
+<section class="opening" id="opening">
+<p class="eyebrow">Você recebeu um convite</p>
+<h1>Um convite especial</h1>
+<button id="envelope" class="envelope" aria-label="Abrir convite">
+<span class="back"></span>
+<span class="paper"><span class="paper-crown" aria-hidden="true">♛</span><em>Lucas</em></span>
+<span class="front"></span>
+<span class="flap"></span>
+<span class="seal">❧</span>
+</button>
+<p class="hint">✧ Toque no envelope para abrir ✧</p>
+</section>
+<section class="invitation" id="invitation" hidden>
+<figure class="royal-portrait" id="portrait" hidden><img class="portrait-photo" id="portraitPhoto" alt="Retrato do aniversariante"></figure>
+<div class="invitation-body">
+<div class="royal-title">
+<p class="ornament" aria-hidden="true">♛</p>
+<p class="eyebrow">Uma noite de gala</p>
+<h2 id="name">Lucas</h2>
+<p class="years"><span>30</span><small>anos</small></p>
+<div class="royal-flourish" aria-hidden="true">✦ ── ♛ ── ✦</div>
+</div>
+<p class="message" id="message"></p>
+<p class="message">Uma noite de gala para celebrar trinta anos de histórias.</p>
+<div class="divider">✦</div>
+<div class="details">
+<div><span>Data</span><strong id="date"></strong></div>
+<div><span>Horário</span><strong id="time"></strong></div>
+<div class="venue-row"><span>Local</span><strong id="venue"></strong><small id="address"></small></div>
+</div>
+<h3>Contagem regressiva</h3>
+<div class="countdown" id="countdown">
+<div><strong id="days">--</strong><span>dias</span></div>
+<div><strong id="hours">--</strong><span>horas</span></div>
+<div><strong id="minutes">--</strong><span>minutos</span></div>
+<div><strong id="seconds">--</strong><span>segundos</span></div>
+</div>
+<p class="countdown-caption" id="countdownCaption"></p>
+<div class="actions">
+<button id="rsvp" hidden><img loading="lazy" decoding="async" src="../../assets/icones/confirmacao-presenca.webp" alt="">Confirmar presença</button>
+<a id="map" hidden target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="../../assets/icones/localizacao.webp" alt="">Como chegar</a>
+<a id="giftList" href="presentes.html"><img loading="lazy" decoding="async" src="../../assets/icones/lista-presentes.webp" alt="">Lista de presentes</a>
+<button id="giftsText" hidden><img loading="lazy" decoding="async" src="../../assets/icones/sugestao-pix.webp" alt="">Sugestão de presente</button>
+<button id="guide" hidden><img loading="lazy" decoding="async" src="../../assets/icones/manual-convidado.webp" alt="">Manual do convidado</button>
+<button id="dress"><img loading="lazy" decoding="async" src="../../assets/icones/dress-code.webp" alt="">Dress Code</button>
+<button id="share" type="button">Compartilhar</button>
+</div>
+<p class="farewell">Espero por você!</p>
+</div>
+<figure class="final-portrait" id="finalPortrait" hidden><img id="finalPhoto" alt="Retrato de encerramento"></figure>
+</section>
+</main>
+<div id="transitionLight" aria-hidden="true"></div>
+<div id="modal" class="modal-backdrop" hidden>
+<section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<button id="closeModal" aria-label="Fechar" class="close">×</button>
+<h3 id="modalTitle"></h3>
+<p id="modalContent"></p>
+<img id="guestArt" hidden alt="">
+<button id="copyPix" hidden type="button">Copiar chave Pix</button>
+<p id="copyStatus" role="status"></p>
+<button id="understood" hidden type="button">Entendi</button>
+<form id="rsvpForm" hidden style="text-align:left">
+<label for="guestName">Nome completo</label>
+<input id="guestName" name="guestName" required maxlength="150" autocomplete="name" placeholder="Digite seu nome" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 16px;border:1px solid #b49a54;border-radius:8px">
+<fieldset style="border:0;padding:0;margin:0 0 16px">
+<legend>Você irá participar?</legend>
+<label style="display:block;padding:8px 0"><input type="radio" name="attendance" value="sim" required> Irei participar</label>
+<label style="display:block;padding:8px 0"><input type="radio" name="attendance" value="nao" required> Não poderei participar</label>
+</fieldset>
+<button type="submit" style="width:100%;padding:12px;background:#5e3053;color:white;border:0;border-radius:8px">Enviar confirmação</button>
+<p style="font-size:.8rem">Sua resposta será registrada na lista de convidados.</p>
+</form>
+<img id="pixImage" alt="QR Code Pix do aniversariante" hidden style="width:min(100%,280px);background:white;padding:12px;border-radius:8px">
+</section>
+</div>
+<script src="config.js"></script>
+<script src="script.js?v=1"></script>
+</body>
+</html>
