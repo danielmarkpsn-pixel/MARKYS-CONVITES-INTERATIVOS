@@ -22,3 +22,6 @@ body{background:#0e0e12}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 #transitionLight.fade{opacity:0}
 .gift-return{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px;border:2px solid #d5ad58;border-radius:40px;background:linear-gradient(145deg,#d8c08a,#1f1f26);color:#ffe5a4;box-shadow:0 0 0 3px #98702e55,0 5px 16px #0006;font:600 1.15rem Georgia,serif;text-decoration:none}
 .gift-return:hover{background:#c9a86a}
+
+#guestArt{width:100%;height:auto;border-radius:10px;margin-top:14px;border:1px solid #d6b87777}
+#rsvpForm textarea{font:inherit}
