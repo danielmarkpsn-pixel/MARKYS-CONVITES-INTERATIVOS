@@ -22,3 +22,7 @@ body{background:#2e1629}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 #transitionLight.fade{opacity:0}
 .gift-return{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px;border:2px solid #d5ad58;border-radius:40px;background:linear-gradient(145deg,#b98d9e,#4a2742);color:#ffe5a4;box-shadow:0 0 0 3px #98702e55,0 5px 16px #0006;font:600 1.15rem Georgia,serif;text-decoration:none}
 .gift-return:hover{background:#c79aa9}
+.cinema{position:fixed;inset:0;z-index:8;background:#2e1629;display:grid;place-items:center}
+.cinema video{width:100%;height:100%;object-fit:contain;max-width:620px}
+.cinema button{position:absolute;bottom:5%;right:5%;z-index:2;background:#42203adf;color:#f5d992;border:1px solid var(--gold);border-radius:30px;padding:12px 18px}
+.cinema #playVideo{bottom:45%;right:50%;transform:translateX(50%)}
