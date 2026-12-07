@@ -162,8 +162,8 @@
   function proximoVideo() {
     if (etapaVideo === 0 && video.dataset.src2) {
       etapaVideo = 1;
-      video.src = video.dataset.src2;
-      playVideo();
+      brighten();
+      setTimeout(() => { video.src = video.dataset.src2; playVideo(); }, 500);
       return true;
     }
     return false;
