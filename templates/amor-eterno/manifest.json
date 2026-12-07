@@ -26,8 +26,7 @@
     "pix-suggestion",
     "guest-manual",
     "dress-code",
-    "share"
-  ],
+    "share", "intro-video"],
   "fields": [
     {
       "key": "nome",
@@ -115,5 +114,5 @@
   "name": "Amor Eterno",
   "status": "demo",
   "version": 1,
-  "video": null
+  "video": "assets/abertura-vitrine.mp4"
 }
