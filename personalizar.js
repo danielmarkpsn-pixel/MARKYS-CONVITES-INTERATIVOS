@@ -34,6 +34,8 @@ const CAMPOS_TEXTO = ["nome", "data", "horario", "local", "endereco", "mapa",
   "mensagem", "traje", "manual", "pix", "pixValor"];
 const LIMITE_MUSICA = 4 * 1024 * 1024; // 4 MB
 const CHAVE_PREVIA = "markys_preview_config";
+// Dados de venda da loja (Pix): preencher com a chave oficial e o preço do convite.
+const PIX_LOJA = { chave: "", preco: "" };
 
 const $ = (seletor) => document.querySelector(seletor);
 const selectModelo = $("#f-modelo");
@@ -276,8 +278,28 @@ function formatarData(iso) {
 function enviarEmail() {
   const modelo = modeloAtual();
   const cfg = montarConfig();
+  const comprador = {
+    nome: $("#f-comprador").value.trim(),
+    telefone: $("#f-telefone").value.trim(),
+    email: $("#f-email").value.trim(),
+    pagador: $("#f-pagador").value.trim(),
+    chavePagador: $("#f-chavepagador").value.trim()
+  };
+  if (!comprador.nome || comprador.email.indexOf("@") < 1 || comprador.telefone.replace(/\D/g, "").length < 8) {
+    mostrarErro("Para comprar com Pix, preencha seu nome, um e-mail válido e seu telefone/WhatsApp na seção \"Comprar com Pix\".");
+    $("#f-comprador").focus();
+    return;
+  }
+  ocultarErro();
   const temFotoEnviada = cfg.foto.indexOf("data:") === 0 || cfg.fotoFinal.indexOf("data:") === 0;
   const linhas = [
+        "PEDIDO DE COMPRA VIA PIX (sujeito a análise)",
+    "Comprador: " + comprador.nome,
+    "Telefone/WhatsApp: " + comprador.telefone,
+    "E-mail do comprador: " + comprador.email,
+    "Nome de quem pagou o Pix: " + (comprador.pagador || "—"),
+    "Chave Pix usada no pagamento: " + (comprador.chavePagador || "—"),
+    "",
     "Modelo escolhido: " + modelo.name + " (" + modelo.id + ")",
     "Nome: " + (cfg.nome || "—"),
     "Data: " + (formatarData(cfg.data) || "—"),
@@ -295,10 +317,10 @@ function enviarEmail() {
     "",
     "Enviado pela tela de personalização da loja MARKYS (modo demonstração)."
   ];
-  const assunto = "Personalização do convite " + modelo.name + " — " + (cfg.nome || "sem nome");
+  const assunto = "Pedido Pix — " + modelo.name + " — " + comprador.nome;
   window.location.href = "mailto:danielmarkpsn@gmail.com?subject=" +
     encodeURIComponent(assunto) + "&body=" + encodeURIComponent(linhas.join("\n"));
-  mostrarStatus("Abrimos seu programa de e-mail com o resumo dos dados. É só revisar e enviar.");
+  mostrarStatus("Abrimos seu programa de e-mail com o pedido completo. É só revisar e enviar: após a confirmação do Pix, o link do convite vai para o seu e-mail.");
 }
 
 /* ---------- Inicialização e eventos ---------- */
@@ -374,3 +396,16 @@ $("#btn-enviar").addEventListener("click", enviarEmail);
 
 // Proteção da prévia: sem menu de contexto sobre a moldura do celular.
 document.querySelector(".pz-phone").addEventListener("contextmenu", (ev) => ev.preventDefault());
+
+
+// Compra via Pix: mostra os dados da loja e copia a chave.
+(function () {
+  const chaveEl = document.querySelector("#pz-chave-loja");
+  const precoEl = document.querySelector("#pz-preco");
+  if (PIX_LOJA.chave) chaveEl.textContent = PIX_LOJA.chave;
+  if (PIX_LOJA.preco) precoEl.textContent = PIX_LOJA.preco;
+  document.querySelector("#btn-copiar-pix").addEventListener("click", () => {
+    if (!PIX_LOJA.chave) { mostrarStatus("A chave Pix da loja ainda será cadastrada."); return; }
+    navigator.clipboard.writeText(PIX_LOJA.chave).then(() => mostrarStatus("Chave Pix copiada."));
+  });
+})();
