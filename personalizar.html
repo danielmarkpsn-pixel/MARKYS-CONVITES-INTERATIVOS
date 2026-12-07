@@ -90,17 +90,7 @@
 <button type="button" class="pz-mini" id="remover-foto" hidden>Remover foto enviada</button>
 </div>
 </div>
-<p class="ajuda">A imagem é reduzida automaticamente (máx. 1200px) para caber na prévia.</p>
-</div>
-<div class="campo">
-<label for="f-fotoFinal">Foto de encerramento</label>
-<div class="pz-upload">
-<img id="thumb-fotoFinal" class="pz-thumb" src="" alt="Miniatura da foto de encerramento" hidden>
-<div class="pz-upload-acoes">
-<input id="f-fotoFinal" name="fotoFinal" type="file" accept="image/*">
-<button type="button" class="pz-mini" id="remover-fotoFinal" hidden>Remover foto enviada</button>
-</div>
-</div>
+<p class="ajuda">A imagem é reduzida automaticamente (máx. 1200px) para caber na prévia. A foto de encerramento é a padrão do modelo, com degradê — não precisa enviar.</p>
 </div>
 <div class="campo">
 <label for="f-musica-url">Música — link (URL)</label>
@@ -124,7 +114,7 @@
 <input id="f-pixValor" name="pixValor" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: R$ 50">
 </div>
 </div>
-<p class="ajuda">Opcional: exibido na lista de presentes do convite como sugestão de presente em Pix.</p>
+<p class="ajuda">O botão Sugestão de presente só aparece no convite quando a chave Pix está preenchida — a escolha é sua: não quer o botão, é só apagar a chave.</p>
 </section>
 <p id="pz-erro" class="pz-erro" role="alert" hidden></p>
 <p id="pz-status" class="pz-status" role="status" aria-live="polite"></p>
@@ -134,7 +124,7 @@
 </div>
 <section class="pz-card" aria-labelledby="pz-h-compra">
 <h2 id="pz-h-compra">Comprar com Pix</h2>
-<p class="ajuda">Pagamento somente via Pix, sujeito a análise. Depois que o pagamento for confirmado, geramos o link do seu convite e enviamos para o seu e-mail.</p>
+<p class="ajuda">Ao finalizar, seu pedido entra no nosso banco de solicitações: fazemos as edições finais do seu convite e, com o pagamento confirmado, liberamos o link para o seu e-mail.</p>
 <div class="pz-pix-box">
 <p>Chave Pix da MARKYS: <strong id="pz-chave-loja">a definir</strong></p>
 <p>Valor do convite: <strong id="pz-preco">a definir</strong></p>
@@ -175,7 +165,7 @@
 <h2 id="pz-h-previa">Prévia ao vivo</h2>
 <div class="pz-phone">
 <iframe id="pz-iframe" title="Prévia do convite no modelo escolhido" loading="lazy"></iframe>
-    <div class="pz-watermark" aria-hidden="true"></div>  
+<div class="pz-watermark" aria-hidden="true"></div>
 </div>
 <p class="ajuda">Toque no envelope dentro da prévia para abrir o convite, como o convidado fará.</p>
 </aside>
