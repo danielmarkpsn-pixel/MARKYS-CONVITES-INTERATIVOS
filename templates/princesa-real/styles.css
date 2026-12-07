@@ -139,3 +139,11 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 .final-portrait{position:relative}
 .royal-portrait::before{content:"";position:absolute;left:4%;right:4%;top:10px;height:170px;z-index:3;pointer-events:none;border:2px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 0 22px rgba(229,199,125,.28),inset 0 0 18px rgba(229,199,125,.18)}
 .invitation{background:radial-gradient(ellipse at 50% 0%,rgba(255,222,140,.10),transparent 55%),linear-gradient(#5e3053e0,#2e1629f2),url("assets/encerramento.webp") center top/cover no-repeat,#3a1e35}
+
+/* Rodada 2: fim da foto fantasma no fundo, despedida e eyebrow legíveis, degradê mais longo */
+.invitation{background:radial-gradient(ellipse at 50% 0%,rgba(255,222,140,.10),transparent 55%),linear-gradient(#5e3053e0,#2e1629f2),#3a1e35}
+.invitation-body .eyebrow{display:inline-block;background:#f4f0e6;color:#6d2f57;padding:6px 14px;border-radius:999px}
+.invitation-body .farewell{justify-self:center;width:max-content;max-width:100%;background:#f4f0e6;color:#6d2f57;padding:8px 22px;border-radius:999px;margin:32px 0 26px}
+.final-portrait{background:#f4f0e6}
+.final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 80%,transparent 100%)}
+.portrait-photo{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
