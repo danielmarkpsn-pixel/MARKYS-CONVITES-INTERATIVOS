@@ -89,3 +89,8 @@ body{background:#2c1f1d}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 .final-portrait{position:relative}
 .royal-portrait::before{content:"";position:absolute;left:4%;right:4%;top:10px;height:170px;z-index:3;pointer-events:none;border:2px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 0 22px rgba(229,199,125,.28),inset 0 0 18px rgba(229,199,125,.18)}
 .invitation{background:radial-gradient(ellipse at 50% 0%,rgba(255,222,140,.10),transparent 55%),linear-gradient(#54382fe0,#2c1f1df2),url("assets/encerramento.webp") center top/cover no-repeat,#3a2b28}
+
+/* Rodada 2: fim da foto fantasma no fundo, degradê mais longo */
+.invitation{background:radial-gradient(ellipse at 50% 0%,rgba(255,222,140,.10),transparent 55%),linear-gradient(#54382fe0,#2c1f1df2),#3a2b28}
+.final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 80%,transparent 100%)}
+.portrait-photo{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
