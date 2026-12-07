@@ -71,3 +71,8 @@ body{background:#031711}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 .royal-portrait,.final-portrait{isolation:isolate}
 .royal-portrait::after,.final-portrait::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(255,217,119,.55) 0%,transparent 42%,transparent 58%,rgba(6,43,30,.60) 100%);mix-blend-mode:soft-light;pointer-events:none}
 .portrait-photo,.final-portrait img{filter:saturate(1.07) contrast(1.03)}
+
+/* Luz da transição (correção): tela inteira opaca, crescente, abrindo e fechando — igual aos demais modelos */
+#transitionLight{background:radial-gradient(ellipse at 50% 45%,#fff 0%,#fffbea 30%,#ffe7a0 65%,#d6a33e 100%);transition:opacity .65s ease-in-out;z-index:60}
+#transitionLight.lit{opacity:1;transition:opacity .45s ease-in}
+#transitionLight.fade{opacity:0;transition:opacity .85s ease-out}
