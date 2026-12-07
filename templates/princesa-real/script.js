@@ -117,7 +117,7 @@
     e("musicControl").textContent = playing ? "♫ Pausar" : "♫ Música";
   };
 
-  // Abertura: envelope animado → vídeo cinematográfico → convite
+  // Abertura: imagem do convite → vídeo de abertura → vídeo das portas →
   const light = e("transitionLight");
   function brighten() { light.classList.remove("fade"); light.classList.add("lit"); }
   function fade() { light.classList.remove("lit"); light.classList.add("fade"); }
@@ -158,20 +158,30 @@
       }, 3500);
     }, 480);
   }
+  let etapaVideo = 0;
+  function proximoVideo() {
+    if (etapaVideo === 0 && video.dataset.src2) {
+      etapaVideo = 1;
+      video.src = video.dataset.src2;
+      playVideo();
+      return true;
+    }
+    return false;
+  }
   video.onplaying = () => setTimeout(() => { if (inCinema && !finished) fade(); }, 500);
-  video.onended = finish;
-  video.onerror = () => { if (inCinema) finish(); };
-  e("skipVideo").onclick = finish;
+  video.onended = () => { if (!proximoVideo()) finish(); };
+  video.onerror = () => { if (inCinema && !proximoVideo()) finish(); };
+  e("skipVideo").onclick = () => { if (!proximoVideo()) finish(); };
   e("playVideo").onclick = () => { toggle("playVideo", false); playVideo(); };
   e("envelope").onclick = () => {
     if (opened) return;
     opened = true;
-    e("envelope").classList.add("opened");
+    e("envelope").classList.add("abrindo");
     audio.play().then(() => {
       playing = true;
       e("musicControl").textContent = "♫ Pausar";
     }).catch(() => {});
-    setTimeout(startCinema, 1400);
+    setTimeout(startCinema, 650);
   };
 
   // Retorno da lista de presentes: volta direto ao convite, na posição do botão

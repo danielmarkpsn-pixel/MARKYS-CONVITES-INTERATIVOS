@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Parisienne&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/abertura.webp">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <aside style="position:relative;z-index:10;text-align:center;padding:10px;background:#5e3053;color:#ffe6a7">Demonstração • dados fictícios • <a href="../../index.html" style="color:inherit">Voltar à loja</a></aside>
@@ -26,24 +26,21 @@
 <section class="opening" id="opening">
 <p class="eyebrow">Você recebeu um convite</p>
 <h1>Um convite especial</h1>
-<button id="envelope" class="envelope" aria-label="Abrir convite">
-<span class="back"></span>
-<span class="paper"><span class="paper-crown" aria-hidden="true">♛</span><em>Sofia</em></span>
-<span class="front"></span>
-<span class="flap"></span>
-<span class="seal">❧</span>
+<button id="envelope" class="capa-convite" aria-label="Abrir convite">
+<img src="assets/capa-convite.webp" alt="Convite Princesa Real">
 </button>
-<p class="hint">✧ Toque no envelope para abrir ✧</p>
+<p class="hint">✧ Toque no convite para abrir ✧</p>
 </section>
 <section id="cinema" class="cinema" hidden>
-<video id="introVideo" muted playsinline preload="none" poster="assets/abertura.webp" data-src="assets/abertura.mp4"></video>
+<video id="introVideo" muted playsinline preload="none" poster="assets/capa-convite.webp" data-src="assets/abertura-vitrine.mp4" data-src2="assets/abertura.mp4"></video>
 <button id="skipVideo" type="button">Pular vídeo ›</button>
 <button id="playVideo" type="button" hidden>Reproduzir vídeo</button>
 </section>
 <section class="invitation" id="invitation" hidden>
-<figure class="royal-portrait" id="portrait" hidden><img class="molde-foto" src="assets/molde-foto.webp" alt="" aria-hidden="true"><img class="portrait-photo" id="portraitPhoto" alt="Retrato da debutante"></figure>
+<img class="flor-lateral flor-esq" src="assets/flores-lado.webp" alt="" aria-hidden="true">
+<img class="flor-lateral flor-dir" src="assets/flores-lado-dir.webp" alt="" aria-hidden="true">
+<figure class="royal-portrait" id="portrait" hidden><img class="portrait-photo" id="portraitPhoto" alt="Retrato da debutante"></figure>
 <div class="invitation-body">
-<div class="molde">
 <div class="royal-title">
 <p class="ornament" aria-hidden="true">♛</p>
 <p class="eyebrow">Quinze anos de sonhos</p>
@@ -53,7 +50,6 @@
 </div>
 <p class="message" id="message"></p>
 <p class="message">Uma noite real para celebrar quinze anos de sonhos.</p>
-</div>
 <div class="divider">✦</div>
 <div class="details">
 <div><span>Data</span><strong id="date"></strong></div>
