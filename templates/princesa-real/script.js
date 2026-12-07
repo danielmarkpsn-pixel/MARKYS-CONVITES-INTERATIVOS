@@ -117,7 +117,7 @@
     e("musicControl").textContent = playing ? "⏸ Parar música" : "▶ Tocar música";
   };
 
-  // Abertura: imagem do convite → vídeo de abertura → vídeo das portas → convite
+  // Abertura: imagem do convite → vídeo das portas → convite
   const light = e("transitionLight");
   function brighten() { light.classList.remove("fade"); light.classList.add("lit"); }
   function fade() { light.classList.remove("lit"); light.classList.add("fade"); }
