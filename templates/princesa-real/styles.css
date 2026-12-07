@@ -55,3 +55,17 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 .invitation h3::before{content:"♛";font-size:.55em;vertical-align:.45em;margin-right:.5em;color:var(--gold)}
 .invitation h3::after{content:"♛";font-size:.55em;vertical-align:.45em;margin-left:.5em;color:var(--gold)}
 .divider{letter-spacing:.45em;text-shadow:0 0 12px var(--gold)}
+
+
+/* Molde do convite (arte gerada do próprio modelo): corpo com os dados da aniversariante e foto no medalhão oval */
+.molde{background:url("assets/molde-corpo.webp") center/100% 100% no-repeat;aspect-ratio:560/836;display:flex;flex-direction:column;justify-content:center;padding:16% 9% 13% 24%;margin:0 auto 10px;max-width:520px}
+.molde .ornament{display:none}
+.molde .eyebrow{color:#a27424}
+.molde .invitation h2,.molde h2{background:none;-webkit-background-clip:initial;background-clip:initial;-webkit-text-fill-color:#6d2f57;color:#6d2f57}
+.molde .years{color:#a27424}
+.molde .years small{color:#6d2f57}
+.molde .royal-flourish{color:#a27424}
+.molde .message{color:#503046}
+.royal-portrait{position:relative;max-height:none;overflow:visible}
+.molde-foto{display:block;width:100%;height:auto}
+.royal-portrait .portrait-photo{position:absolute;left:49.3%;top:37.9%;width:38%;height:auto;aspect-ratio:.935;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;object-position:50% 18%;-webkit-mask-image:none;mask-image:none;box-shadow:0 0 0 3px #d9b45c,0 10px 24px #0005}
