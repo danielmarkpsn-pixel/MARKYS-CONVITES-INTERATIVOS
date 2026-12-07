@@ -238,3 +238,10 @@ dialog::backdrop{background:rgba(5,10,18,.78)}
   .hero-collage{transform:none!important}
   .btn::after{display:none}
 }
+
+
+/* Cards do catálogo: botões interativos lado a lado, espaço otimizado */
+.product-info{display:flex;flex-wrap:wrap;gap:9px}
+.product-info h3,.product-info p,.product-info .soon{flex:1 1 100%}
+.product-info button{flex:1 1 0;width:auto;margin-top:0;padding:12px 8px;font-size:.86rem}
+.product-info .soon{margin-top:0}
