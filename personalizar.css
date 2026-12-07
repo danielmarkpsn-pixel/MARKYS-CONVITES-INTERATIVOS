@@ -87,3 +87,10 @@ position:relative;
 }
 .pz-preview{-webkit-touch-callout:none}
 .pz-phone iframe{user-select:none}
+
+/* Compra via Pix */
+.pz-pix-box{border:1px dashed var(--navy-mid);border-radius:12px;padding:16px 18px;margin:0 0 20px;background:#f4f8fc}
+.pz-pix-box p{margin:0 0 8px}
+
+
+
