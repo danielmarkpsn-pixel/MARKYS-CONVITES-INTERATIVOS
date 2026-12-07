@@ -39,7 +39,15 @@ sqlite.exec(readFileSync(join(aqui, "..", "schema.sql"), "utf8"));
 sqlite.exec(readFileSync(join(aqui, "..", "seed.sql"), "utf8"));
 
 const { default: worker } = await import("../src/index.js");
-const env = { DB: new BancoD1(sqlite), ADMIN_TOKEN: "teste" };
+const env = { DB: new BancoD1(sqlite), ADMIN_TOKEN: "teste", MIDIA: {
+  _arquivos: new Map(),
+  async put(chave, bytes, opcoes) { this._arquivos.set(chave, { bytes, contentType: (opcoes && opcoes.httpMetadata && opcoes.httpMetadata.contentType) || "" }); },
+  async get(chave) {
+    const a = this._arquivos.get(chave);
+    if (!a) return null;
+    return { body: new Blob([a.bytes]).stream(), httpMetadata: { contentType: a.contentType } };
+  },
+} };
 const ADMIN = { Authorization: "Bearer teste", "Content-Type": "application/json" };
 
 async function chamar(metodo, caminho, { body, headers = {} } = {}) {
@@ -54,6 +62,15 @@ async function chamar(metodo, caminho, { body, headers = {} } = {}) {
   return { status: res.status, dados };
 }
 
+async function chamarForm(metodo, caminho, arquivo) {
+  const form = new FormData();
+  if (arquivo) form.append("foto", arquivo);
+  const res = await worker.fetch(new Request("http://teste.local" + caminho, { method: metodo, body: form }), env);
+  let dados = null;
+  try { dados = await res.json(); } catch { /* sem corpo JSON */ }
+  return { status: res.status, dados };
+}
+
 // ---------- mini-runner ----------
 let passaram = 0;
 const falhas = [];
@@ -63,6 +80,7 @@ async function teste(nome, fn) {
 }
 
 let conviteCriado = null;
+let tokenAtual = null;
 
 await teste("GET /api/templates lista os 6 templates ativos", async () => {
   const r = await chamar("GET", "/api/templates");
@@ -213,6 +231,7 @@ await teste("token revogado para de funcionar e o novo funciona", async () => {
   assert.equal(antigo.status, 404);
   const novo = await chamar("GET", `/api/gestao/${r.dados.tokenEdicao}`);
   assert.equal(novo.status, 200);
+  tokenAtual = r.dados.tokenEdicao;
 });
 
 await teste("admin lista pedidos e convites", async () => {
@@ -224,6 +243,53 @@ await teste("admin lista pedidos e convites", async () => {
   assert.equal(c.status, 200);
   assert.equal(c.dados.convites.length, 1);
   assert.equal(c.dados.convites[0].totalRsvps, 1);
+});
+
+
+await teste("presentes: fluxo de gestão (criar, listar, editar, foto, excluir)", async () => {
+  const token = tokenAtual || conviteCriado.tokenEdicao;
+  const base = `/api/gestao/${token}/presentes`;
+  const listaVazia = await chamar("GET", base);
+  assert.equal(listaVazia.status, 200);
+  assert.deepEqual(listaVazia.dados.presentes, []);
+
+  const criado = await chamar("POST", base, { body: {
+    nome: "Jogo de panelas", descricao: "5 peças antiaderentes", categoria: "Casa e cozinha",
+  } });
+  assert.equal(criado.status, 201);
+  const id = criado.dados.presente.id;
+  assert.equal(criado.dados.presente.nome, "Jogo de panelas");
+
+  const ruim = await chamar("POST", base, { body: { descricao: "sem nome" } });
+  assert.equal(ruim.status, 400);
+
+  const foto = await chamarForm("POST", `${base}/${id}/foto`, new File(["fake-jpeg"], "foto.jpg", { type: "image/jpeg" }));
+  assert.equal(foto.status, 200);
+  assert.ok(foto.dados.fotoUrl.startsWith("/api/midias/presentes/"));
+
+  const midia = await chamar("GET", foto.dados.fotoUrl);
+  assert.equal(midia.status, 200);
+
+  const editado = await chamar("PUT", `${base}/${id}`, { body: { nome: "Jogo de panelas premium" } });
+  assert.equal(editado.status, 200);
+  assert.equal(editado.dados.presente.nome, "Jogo de panelas premium");
+
+  const lista = await chamar("GET", base);
+  assert.equal(lista.dados.presentes.length, 1);
+  assert.equal(lista.dados.presentes[0].fotoUrl, foto.dados.fotoUrl);
+
+  const publica = await chamar("GET", `/api/convites/${conviteCriado.slugPublico}/presentes`);
+  assert.equal(publica.status, 200);
+  assert.equal(publica.dados.presentes.length, 1);
+  assert.equal(publica.dados.presentes[0].categoria, "Casa e cozinha");
+
+  const excluido = await chamar("DELETE", `${base}/${id}`);
+  assert.equal(excluido.status, 200);
+  const lista2 = await chamar("GET", base);
+  assert.deepEqual(lista2.dados.presentes, []);
+
+  const tokenRuim = await chamar("GET", "/api/gestao/token-invalido-1234567890/presentes");
+  assert.equal(tokenRuim.status, 404);
 });
 
 await teste("rota desconhecida retorna 404 JSON", async () => {
