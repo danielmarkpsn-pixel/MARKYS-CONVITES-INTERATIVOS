@@ -71,7 +71,7 @@
     }
   };
 
-  // Mapa, Pix, manual, dress code e compartilhar
+  // Mapa, Pix, manual e dress code
   link("map", c.mapa);
   toggle("giftsText", !!c.pix);
   const pixKey = c.pix || "";
@@ -95,15 +95,6 @@
   }
   e("guide").onclick = () => showArt("Manual do convidado", "", "assets/manual-convidado.webp");
   e("dress").onclick = () => showArt("Dress Code", c.traje || "Traje a definir.", "assets/dress-code.webp");
-  e("share").onclick = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: document.title, url: location.origin + location.pathname });
-      else if (navigator.clipboard) { await navigator.clipboard.writeText(location.origin + location.pathname); showModal("Link copiado", "O link do convite foi copiado."); }
-      else showModal("Compartilhar", location.origin + location.pathname);
-    } catch (err) {
-      if (err.name !== "AbortError") showModal("Compartilhar", location.origin + location.pathname);
-    }
-  };
 
   // Música
   const audio = e("music");
@@ -173,7 +164,7 @@
   video.onplaying = () => setTimeout(() => { if (inCinema && !finished) fade(); }, 500);
   video.onended = () => { if (!proximoVideo()) finish(); };
   video.onerror = () => { if (inCinema && !proximoVideo()) finish(); };
-  e("skipVideo").onclick = () => { if (!proximoVideo()) finish(); };
+  e("skipVideo").onclick = finish;
   e("playVideo").onclick = () => { toggle("playVideo", false); playVideo(); };
   e("envelope").onclick = () => {
     if (opened) return;
