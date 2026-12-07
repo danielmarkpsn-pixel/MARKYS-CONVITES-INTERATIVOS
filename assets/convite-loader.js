@@ -73,7 +73,85 @@
     });
   }
 
-var params = new URLSearchParams(window.location.search);
+  // Modo resumo (botão "Testar" da loja, "?resumo=1"): mostra só cortes
+  // do convite em execução — capa, trechos dos vídeos e rolagem do corpo —
+  // sem opção de clicar em nada.
+  function ativarResumo() {
+    var estilo = document.createElement("style");
+    estilo.textContent = "a,button,input,select,textarea,label{pointer-events:none!important}";
+    document.head.appendChild(estilo);
+    var selo = document.createElement("div");
+    selo.textContent = "RESUMO DA DEMONSTRAÇÃO";
+    selo.style.cssText =
+      "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483001;" +
+      "background:rgba(10,16,28,.88);color:#f5d992;font:600 12px/1.4 Arial,sans-serif;" +
+      "letter-spacing:.14em;padding:8px 14px;border-radius:999px;pointer-events:none";
+    document.body.appendChild(selo);
+
+    var automatico = false;
+    document.addEventListener("click", function (ev) {
+      if (!automatico) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+    document.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+
+    function visivel(el) { return !!el && !el.hidden && el.offsetParent !== null; }
+    function clicar(seletores) {
+      for (var i = 0; i < seletores.length; i++) {
+        var el = document.querySelector(seletores[i]);
+        if (visivel(el)) {
+          automatico = true;
+          el.click();
+          automatico = false;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Corte 1: a capa (ou o envelope) se abre sozinha.
+    var tentativas = 0;
+    var tCapa = setInterval(function () {
+      tentativas++;
+      if (visivel(document.querySelector("#cinema")) || visivel(document.querySelector("#invitation"))) {
+        clearInterval(tCapa);
+        return;
+      }
+      if (tentativas >= 3) clicar(["#envelope", ".capa-convite", ".envelope"]);
+      if (tentativas > 14) clearInterval(tCapa);
+    }, 800);
+
+    // Cortes dos vídeos: pula para o próximo trecho a cada 5 s.
+    var pulos = 0;
+    var tVideos = setInterval(function () {
+      var cinema = document.querySelector("#cinema");
+      if (visivel(cinema) && pulos < 3) { pulos++; clicar(["#skipVideo"]); }
+      else if (!visivel(cinema) && pulos > 0) { clearInterval(tVideos); }
+    }, 5000);
+
+    // Corpo do convite: rolagem automática lenta até o fim.
+    var rolando = false;
+    var tCorpo = setInterval(function () {
+      if (!rolando && visivel(document.querySelector("#invitation"))) {
+        rolando = true;
+        clearInterval(tCorpo);
+        var fim = setInterval(function () {
+          if (window.scrollY + window.innerHeight >= document.body.scrollHeight - 4) {
+            clearInterval(fim);
+            selo.textContent = "RESUMO DA DEMONSTRAÇÃO • FIM";
+            return;
+          }
+          window.scrollBy(0, 2);
+        }, 30);
+      }
+    }, 800);
+  }
+
+  var params = new URLSearchParams(window.location.search);
+
+  if (params.get("resumo") === "1") {
+    window.CONVITE_RESUMO = true;
+    ativarResumo();
+  }
 
   // Modo prévia (tela de personalização): tem prioridade sobre os demais.
   if (params.get("preview") === "1") {
