@@ -104,3 +104,15 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 #transitionLight.lit{opacity:1}
 .invitation-body{z-index:2;margin-top:-52px}
 .portrait-photo{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 97%);mask-image:linear-gradient(180deg,#000 62%,transparent 97%)}
+
+
+/* Luz da transição como na Floresta Encantada: tela inteira, crescente, abrindo e fechando */
+#transitionLight{background:radial-gradient(ellipse at 50% 45%,#fff 0%,#fffbea 30%,#ffe7a0 65%,#d6a33e 100%);transition:opacity .65s ease-in-out}
+#transitionLight.lit{opacity:1;transition:opacity .45s ease-in}
+#transitionLight.fade{opacity:0;transition:opacity .85s ease-out}
+/* Moldura floral reforçada */
+.canto{width:178px}
+.invitation-body{box-shadow:0 0 0 6px #f4f0e6,0 0 0 8px #c9a24d,0 0 0 10px #e8d49a,0 18px 40px rgba(0,0,0,.35)}
+.canto-tc,.canto-bc{left:50%;width:128px}
+.canto-tc{top:-4px;transform:translateX(-50%) rotate(180deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%)}
+.canto-bc{bottom:-4px;transform:translateX(-50%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%)}
