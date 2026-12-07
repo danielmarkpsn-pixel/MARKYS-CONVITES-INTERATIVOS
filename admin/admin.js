@@ -47,6 +47,9 @@ async function api(caminho, opcoes = {}) {
   if (!resposta.ok) {
     throw new Error((dados && dados.erro) || ("Erro " + resposta.status + " da API."));
   }
+    if (dados === null) {
+        throw new Error("A API não respondeu como esperado. Confira a URL da API: ela deve ser só https://markys-convites-api.danielmarkpsn.workers.dev, sem nada depois de .dev.");
+    }
   return dados;
 }
 
