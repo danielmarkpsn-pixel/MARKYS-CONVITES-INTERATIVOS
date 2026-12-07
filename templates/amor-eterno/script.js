@@ -21,7 +21,7 @@
   const modal = e("modal");
   function showModal(title, content) {
     e("pixImage").hidden = true;
-    e("guestArt").hidden = true;
+    e("artWrap").hidden = true; e("artText").hidden = true;
     e("copyPix").hidden = true;
     set("copyStatus", "");
     e("understood").hidden = true;
@@ -88,11 +88,13 @@
   const regras = ["Confirme sua presença", "Seja pontual", "Convidado não convida", "Não atrapalhe o fotógrafo", "Tire muitas fotos e marque os anfitriões nas redes sociais", "Aproveite bastante a festa", "Espere os doces serem servidos", "Não cause confusões", "Evite comentários negativos", "Não leve itens da decoração"];
   function showArt(title, content, art) {
     showModal(title, content);
-    if (art) { e("guestArt").alt = title; e("guestArt").src = art; e("guestArt").hidden = false; }
+    modal.dataset.art = "image";
+    if (art) { e("guestArt").alt = title; e("guestArt").src = art; e("artWrap").hidden = false; }
+    if (content) { e("artText").textContent = content; e("artText").hidden = false; }
     e("understood").hidden = false;
   }
-  e("guide").onclick = () => showArt("Manual do convidado", "", "../../assets/imagens/Manual%20do%20Convidado.webp");
-  e("dress").onclick = () => showArt("Dress Code", c.traje || "Traje a definir.", c.foto || "");
+  e("guide").onclick = () => showArt("Manual do convidado", "", "assets/manual-convidado.webp");
+  e("dress").onclick = () => showArt("Dress Code", c.traje || "Traje a definir.", "assets/dress-code.webp");
   e("share").onclick = async () => {
     try {
       if (navigator.share) await navigator.share({ title: document.title, url: location.origin + location.pathname });
