@@ -91,7 +91,7 @@
     if (art) { e("guestArt").alt = title; e("guestArt").src = art; e("guestArt").hidden = false; }
     e("understood").hidden = false;
   }
-  e("guide").onclick = () => showArt("Manual do convidado", (c.manual ? c.manual + "\n\n" : "") + regras.map((r, i) => (i + 1) + ". " + r).join("\n"), "assets/abertura.webp");
+  e("guide").onclick = () => showArt("Manual do convidado", "", "../../assets/imagens/Manual%20do%20Convidado.webp");
   e("dress").onclick = () => showArt("Dress Code", c.traje || "Traje a definir.", c.foto || "");
   e("share").onclick = async () => {
     try {
