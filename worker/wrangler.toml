@@ -9,7 +9,7 @@ compatibility_date = "2025-06-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "markys-convites"
-database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+database_id = "228f8e72-e95b-4b94-9ff6-bcc156f86d77"
 
 # Segredo do painel administrativo (NUNCA coloque o valor aqui):
 #   wrangler secret put ADMIN_TOKEN
