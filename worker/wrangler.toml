@@ -15,3 +15,8 @@ database_id = "228f8e72-e95b-4b94-9ff6-bcc156f86d77"
 #   wrangler secret put ADMIN_TOKEN
 # O Worker lê env.ADMIN_TOKEN e exige o header
 # "Authorization: Bearer <ADMIN_TOKEN>" nas rotas /api/admin/*.
+
+# Imagens da lista de presentes (Etapa 3.5): bucket R2 criado via API.
+[[r2_buckets]]
+binding = "MIDIA"
+bucket_name = "markys-convites-midias"

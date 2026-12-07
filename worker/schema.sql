@@ -66,3 +66,18 @@ CREATE INDEX IF NOT EXISTS idx_pagamentos_pedido     ON pagamentos(pedido_id);
 CREATE INDEX IF NOT EXISTS idx_convites_template     ON convites(template_id);
 CREATE INDEX IF NOT EXISTS idx_acessos_convite       ON acessos_edicao(convite_id);
 CREATE INDEX IF NOT EXISTS idx_convidados_convite    ON convidados(convite_id);
+
+-- Lista de presentes do convite (Etapa 3.5): itens criados pelo cliente
+-- depois do pagamento, pelo link de gestão. foto_url é /api/midias/<chave>
+-- (R2) ou uma URL externa.
+CREATE TABLE IF NOT EXISTS presentes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  convite_id INTEGER NOT NULL REFERENCES convites(id),
+  nome TEXT NOT NULL,
+  descricao TEXT NOT NULL DEFAULT '',
+  categoria TEXT NOT NULL DEFAULT 'Geral',
+  foto_url TEXT NOT NULL DEFAULT '',
+  criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+  atualizado_em TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_presentes_convite ON presentes(convite_id);
