@@ -26,10 +26,10 @@ function render(filter="todos"){
   const info=document.createElement("div");info.className="product-info";
   const h3=document.createElement("h3");h3.textContent=item.name;
   const p=document.createElement("p");p.textContent=catLabel;
-  const btn=document.createElement("button");btn.type="button";const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold";btn.textContent=demo?"Testar convite interativo →":"Conhecer o modelo →";btn.addEventListener("click",()=>{if(demo)location.href="templates/"+item.id+"/index.html?resumo=1";else show(item);});
+  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold";
   const btnP=document.createElement("button");btnP.type="button";btnP.className="btn-personalizar";btnP.textContent="Personalizar este modelo ✎";btnP.addEventListener("click",()=>{location.href="personalizar.html?modelo="+item.id;});
-  const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Demonstração interativa • Venda em preparação":"Em preparação • Indisponível para compra";
-  info.append(h3,p,btn,btnP,soon);article.append(art,info);cards.append(article);
+  const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Edite e veja a prévia na tela de personalização":"Em preparação • Indisponível para compra";
+  info.append(h3,p,btnP,soon);article.append(art,info);cards.append(article);
  }
 }
 function show(item){

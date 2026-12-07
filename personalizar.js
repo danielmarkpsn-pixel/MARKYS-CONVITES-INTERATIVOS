@@ -14,28 +14,28 @@
 // config.js de cada template; são o ponto de partida do formulário).
 const MODELOS = [
   { id: "floresta-encantada", name: "Floresta Encantada", category: "15 anos",
-    demo: { nome: "Isabella", data: "2027-06-20", horario: "19:00", local: "Espaço de Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite encantada espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue no horário indicado.", traje: "Esporte fino", musica: "", foto: "", fotoFinal: "" } },
+    demo: { nome: "Isabella", data: "2027-06-20", horario: "19:00", local: "Espaço de Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite encantada espera por você.", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue no horário indicado.", traje: "Esporte fino — tons de verde e dourado são bem-vindos", musica: "", foto: "", fotoFinal: "assets/capa-convite.webp" } },
   { id: "princesa-real", name: "Princesa Real", category: "15 anos",
-    demo: { nome: "Sofia", data: "2027-08-14", horario: "19:00", local: "Salão Real Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de conto de fadas espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de gala — tons de rosa e dourado são bem-vindos", musica: "", foto: "assets/debutante.webp", fotoFinal: "assets/encerramento.webp" } },
+    demo: { nome: "Sofia", data: "2027-08-14", horario: "19:00", local: "Salão Real Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de conto de fadas espera por você.", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de gala — tons de rosa e dourado são bem-vindos", musica: "", foto: "assets/debutante.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "jardim-dos-sonhos", name: "Jardim dos Sonhos", category: "casamento",
-    demo: { nome: "Alice & Rafael", data: "2027-09-18", horario: "16:00", local: "Jardim Botânico Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Dois corações, um só jardim onde o amor floresce.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A cerimônia será ao ar livre.", traje: "Esporte fino — tons claros são bem-vindos", musica: "", foto: "assets/casal.webp", fotoFinal: "assets/encerramento.webp" } },
+    demo: { nome: "Alice & Rafael", data: "2027-09-18", horario: "16:00", local: "Jardim Botânico Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Dois corações, um só jardim onde o amor floresce.", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A cerimônia será ao ar livre.", traje: "Esporte fino — tons claros são bem-vindos", musica: "", foto: "assets/casal.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "black-and-gold", name: "Black & Gold", category: "aniversário",
-    demo: { nome: "Lucas", data: "2027-12-11", horario: "20:00", local: "Espaço Black Gold (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de gala espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Black tie — preto e dourado", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
+    demo: { nome: "Lucas", data: "2027-12-11", horario: "20:00", local: "Espaço Black Gold (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de gala espera por você.", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Black tie — preto e dourado", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "noite-encantada", name: "Noite Encantada", category: "15 anos",
-    demo: { nome: "Valentina", data: "2027-10-09", horario: "19:00", local: "Salão Estrela da Noite (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de estrelas espera por você.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de gala — azul e prata são bem-vindos", musica: "", foto: "assets/debutante.webp", fotoFinal: "assets/encerramento.webp" } },
+    demo: { nome: "Valentina", data: "2027-10-09", horario: "19:00", local: "Salão Estrela da Noite (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma noite de estrelas espera por você.", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de gala — azul e prata são bem-vindos", musica: "", foto: "assets/debutante.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "amor-eterno", name: "Amor Eterno", category: "casamento",
-    demo: { nome: "Gabriel & Helena", data: "2027-11-20", horario: "17:00", local: "Espaço Roseira Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "O amor que floresce para sempre.", mapa: "", pix: "", pixValor: "", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A cerimônia será ao ar livre.", traje: "Esporte fino — tons terrosos são bem-vindos", musica: "", foto: "assets/casal.webp", fotoFinal: "assets/encerramento.webp" } }
+    demo: { nome: "Gabriel & Helena", data: "2027-11-20", horario: "17:00", local: "Espaço Roseira Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "O amor que floresce para sempre.", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A cerimônia será ao ar livre.", traje: "Esporte fino — tons terrosos são bem-vindos", musica: "", foto: "assets/casal.webp", fotoFinal: "assets/encerramento.webp" } }
 ];
 
 const CHAVES = ["nome", "data", "horario", "local", "endereco", "mensagem",
-  "mapa", "pix", "pixValor", "manual", "traje", "musica", "foto", "fotoFinal"];
+  "mapa", "pix", "pixValor", "manual", "traje", "musica", "foto"];
 // Campos de texto simples ligados por id "f-<chave>" (musica é tratada à parte).
 const CAMPOS_TEXTO = ["nome", "data", "horario", "local", "endereco", "mapa",
   "mensagem", "traje", "manual", "pix", "pixValor"];
 const LIMITE_MUSICA = 4 * 1024 * 1024; // 4 MB
 const CHAVE_PREVIA = "markys_preview_config";
 // Dados de venda da loja (Pix): preencher com a chave oficial e o preço do convite.
-const PIX_LOJA = { chave: "92984749921", preco: "R$ 50,00" };
+const PIX_LOJA = { chave: "", preco: "" };
 
 const $ = (seletor) => document.querySelector(seletor);
 const selectModelo = $("#f-modelo");
@@ -183,7 +183,6 @@ function preencherFormulario() {
   });
   $("#f-musica-url").value = estado.musica || "";
   atualizarThumb("foto");
-  atualizarThumb("fotoFinal");
   atualizarInfoMusica();
 }
 
@@ -275,7 +274,7 @@ function formatarData(iso) {
   return partes ? partes[3] + "/" + partes[2] + "/" + partes[1] : (iso || "");
 }
 
-function enviarEmail() {
+async function enviarEmail() {
   const modelo = modeloAtual();
   const cfg = montarConfig();
   const comprador = {
@@ -291,9 +290,19 @@ function enviarEmail() {
     return;
   }
   ocultarErro();
-  const temFotoEnviada = cfg.foto.indexOf("data:") === 0 || cfg.fotoFinal.indexOf("data:") === 0;
+  let pedidoId = "";
+  try {
+    const resposta = await fetch("https://markys-convites-api.danielmarkpsn.workers.dev/api/pedidos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: comprador.email, templateSlug: modelo.id })
+    });
+    if (resposta.ok) { const dados = await resposta.json(); pedidoId = dados.id || ""; }
+  } catch (e) { /* sem API no momento: o pedido segue só por e-mail */ }
+  const temFotoEnviada = cfg.foto.indexOf("data:") === 0;
   const linhas = [
-        "PEDIDO DE COMPRA VIA PIX (sujeito a análise)",
+    "PEDIDO DE COMPRA VIA PIX — BANCO DE SOLICITAÇÕES",
+    "Pedido registrado: " + (pedidoId || "não registrado (API indisponível)") + " — situação: aguardando pagamento",
     "Comprador: " + comprador.nome,
     "Telefone/WhatsApp: " + comprador.telefone,
     "E-mail do comprador: " + comprador.email,
@@ -320,7 +329,7 @@ function enviarEmail() {
   const assunto = "Pedido Pix — " + modelo.name + " — " + comprador.nome;
   window.location.href = "mailto:danielmarkpsn@gmail.com?subject=" +
     encodeURIComponent(assunto) + "&body=" + encodeURIComponent(linhas.join("\n"));
-  mostrarStatus("Abrimos seu programa de e-mail com o pedido completo. É só revisar e enviar: após a confirmação do Pix, o link do convite vai para o seu e-mail.");
+  mostrarStatus("Seu pedido entrou no nosso banco de solicitações. Abrimos seu programa de e-mail com os detalhes — é só revisar e enviar: fazemos as edições finais e, com o Pix confirmado, liberamos o link do convite para o seu e-mail.");
 }
 
 /* ---------- Inicialização e eventos ---------- */
@@ -338,7 +347,6 @@ selectModelo.addEventListener("change", () => {
   slugAtual = selectModelo.value;
   estado = carregarEstado(slugAtual);
   $("#f-foto").value = "";
-  $("#f-fotoFinal").value = "";
   inputMusicaArquivo.value = "";
   aplicarModelo();
   atualizarPrevia(false);
@@ -360,7 +368,6 @@ $("#f-musica-url").addEventListener("input", (evento) => {
   agendarPrevia();
 });
 $("#f-foto").addEventListener("change", (evento) => processarFoto(evento.target.files[0], "foto"));
-$("#f-fotoFinal").addEventListener("change", (evento) => processarFoto(evento.target.files[0], "fotoFinal"));
 inputMusicaArquivo.addEventListener("change", (evento) => processarMusica(evento.target.files[0]));
 $("#remover-foto").addEventListener("click", () => {
   estado.foto = modeloAtual().demo.foto;
@@ -370,14 +377,6 @@ $("#remover-foto").addEventListener("click", () => {
   agendarPrevia();
   mostrarStatus("Foto principal enviada removida; a prévia voltou à foto de demonstração do modelo.");
 });
-$("#remover-fotoFinal").addEventListener("click", () => {
-  estado.fotoFinal = modeloAtual().demo.fotoFinal;
-  $("#f-fotoFinal").value = "";
-  atualizarThumb("fotoFinal");
-  salvarRascunho();
-  agendarPrevia();
-  mostrarStatus("Foto de encerramento enviada removida; a prévia voltou à foto de demonstração do modelo.");
-});
 
 $("#btn-atualizar").addEventListener("click", () => atualizarPrevia(true));
 $("#btn-limpar").addEventListener("click", () => {
@@ -385,7 +384,6 @@ $("#btn-limpar").addEventListener("click", () => {
   musicaArquivo = "";
   estado = Object.assign({}, modeloAtual().demo);
   $("#f-foto").value = "";
-  $("#f-fotoFinal").value = "";
   inputMusicaArquivo.value = "";
   preencherFormulario();
   atualizarPrevia(false);
@@ -396,7 +394,6 @@ $("#btn-enviar").addEventListener("click", enviarEmail);
 
 // Proteção da prévia: sem menu de contexto sobre a moldura do celular.
 document.querySelector(".pz-phone").addEventListener("contextmenu", (ev) => ev.preventDefault());
-
 
 // Compra via Pix: mostra os dados da loja e copia a chave.
 (function () {
