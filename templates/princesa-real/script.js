@@ -185,6 +185,7 @@
   };
 
   // Retorno da lista de presentes: volta direto ao convite, na posição do botão
+  if (window.CONVITE_SLUG) e("giftList").href = "presentes.html?i=" + window.CONVITE_SLUG;
   e("giftList").addEventListener("click", () => {
     try {
       sessionStorage.setItem("conviteReturnScroll", String(window.scrollY));
