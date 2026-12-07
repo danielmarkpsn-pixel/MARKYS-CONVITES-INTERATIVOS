@@ -4,7 +4,7 @@
   "name": "Floresta Encantada",
   "category": "15 anos",
   "status": "demo",
-  "video": null,
+  "video": "assets/abertura-vitrine.mp4",
   "dataFile": "config.js",
   "fields": [
     {

@@ -117,16 +117,19 @@
     e("musicControl").textContent = playing ? "♫ Pausar" : "♫ Música";
   };
 
-  // Abertura: envelope animado revela o convite (sem vídeo neste template)
+  // Abertura: imagem do convite → vídeo de abertura → convite
   const light = e("transitionLight");
   function brighten() { light.classList.remove("fade"); light.classList.add("lit"); }
   function fade() { light.classList.remove("lit"); light.classList.add("fade"); }
-  let opened = false, finished = false;
+  let opened = false, finished = false, inCinema = false;
+  const video = e("introVideo");
   function finish() {
     if (finished) return;
     finished = true;
     brighten();
     setTimeout(() => {
+      video.pause();
+      e("cinema").hidden = true;
       e("opening").hidden = true;
       e("invitation").hidden = false;
       toggle("musicControl", !!c.musica);
@@ -134,15 +137,41 @@
       fade();
     }, 480);
   }
+  function playVideo() {
+    video.muted = true;
+    if (!video.getAttribute("src")) video.src = video.dataset.src;
+    video.play().catch(() => {
+      if (!finished && inCinema) { toggle("playVideo", true); fade(); }
+    });
+  }
+  function startCinema() {
+    if (finished || inCinema) return;
+    inCinema = true;
+    brighten();
+    setTimeout(() => {
+      if (finished) return;
+      e("opening").hidden = true;
+      e("cinema").hidden = false;
+      playVideo();
+      setTimeout(() => {
+        if (!finished && inCinema && video.paused) { toggle("playVideo", true); fade(); }
+      }, 3500);
+    }, 480);
+  }
+  video.onplaying = () => setTimeout(() => { if (inCinema && !finished) fade(); }, 500);
+  video.onended = finish;
+  video.onerror = () => { if (inCinema) finish(); };
+  e("skipVideo").onclick = finish;
+  e("playVideo").onclick = () => { toggle("playVideo", false); playVideo(); };
   e("envelope").onclick = () => {
     if (opened) return;
     opened = true;
-    e("envelope").classList.add("opened");
+    e("envelope").classList.add("abrindo");
     audio.play().then(() => {
       playing = true;
       e("musicControl").textContent = "♫ Pausar";
     }).catch(() => {});
-    setTimeout(finish, 1400);
+    setTimeout(startCinema, 650);
   };
 
   // Retorno da lista de presentes: volta direto ao convite, na posição do botão

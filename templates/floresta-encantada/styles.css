@@ -38,7 +38,6 @@ body{background:#031711}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 .royal-title:before{left:5%;top:32%}.royal-title:after{right:5%;top:55%;animation-delay:1s}
 @keyframes royalSpark{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.15)}}
 
-
 /* Detalhes do tema: fotos incorporadas com degradê (sem emendas), ícones na paleta do modelo e adornos temáticos */
 .final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%)}
 .portrait-photo{-webkit-mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%);mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%)}
@@ -51,3 +50,11 @@ body{background:#031711}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 .invitation h3::before{content:"❧";font-size:.55em;vertical-align:.45em;margin-right:.5em;color:var(--gold)}
 .invitation h3::after{content:"❧";font-size:.55em;vertical-align:.45em;margin-left:.5em;color:var(--gold)}
 .divider{letter-spacing:.45em;text-shadow:0 0 12px var(--gold)}
+
+/* Padrão de abertura: imagem do convite sozinha → vídeo de abertura → vídeos existentes → convite */
+.opening{padding:0}
+.capa-convite{display:block;width:100%;height:100svh;border:0;border-radius:0;margin:0;padding:0;overflow:hidden;background:none;cursor:pointer;transition:transform .6s ease,opacity .6s ease}
+.capa-convite img{display:block;width:100%;height:100%;object-fit:cover}
+.capa-convite.abrindo{transform:scale(1.05);opacity:.2}
+#transitionLight{background:radial-gradient(circle at 50% 42%,#fffdf4 0%,#ffe9a8 34%,rgba(245,217,146,.55) 58%,rgba(245,217,146,0) 78%);transition:opacity .5s;z-index:60}
+#transitionLight.lit{opacity:1}
