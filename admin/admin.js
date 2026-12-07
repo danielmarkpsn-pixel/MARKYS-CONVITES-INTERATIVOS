@@ -47,9 +47,9 @@ async function api(caminho, opcoes = {}) {
   if (!resposta.ok) {
     throw new Error((dados && dados.erro) || ("Erro " + resposta.status + " da API."));
   }
-    if (dados === null) {
-        throw new Error("A API não respondeu como esperado. Confira a URL da API: ela deve ser só https://markys-convites-api.danielmarkpsn.workers.dev, sem nada depois de .dev.");
-    }
+  if (dados === null) {
+    throw new Error("A API não respondeu como esperado. Confira a URL da API: ela deve ser só https://markys-convites-api.danielmarkpsn.workers.dev, sem nada depois de .dev.");
+  }
   return dados;
 }
 
@@ -208,7 +208,7 @@ function exibirLinksCriados(convite, tokenEdicao) {
   const a = $("#link-publico");
   a.href = publico;
   a.textContent = publico;
-  $("#link-gestao").textContent = apiBase() + "/api/gestao/" + tokenEdicao;
+  $("#link-gestao").textContent = window.location.origin + "/gestao.html?t=" + tokenEdicao;
   caixa.hidden = false;
   caixa.scrollIntoView({ behavior: "smooth", block: "center" });
 }
