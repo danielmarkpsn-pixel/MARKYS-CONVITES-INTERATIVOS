@@ -308,6 +308,144 @@ async function gestaoAtualizar(request, env, token) {
   return json({ ok: true, dados: novos });
 }
 
+
+// ------------------------- presentes (lista de presentes) -------------------------
+
+function validarPresente(entrada, { parcial = false } = {}) {
+  const campos = {};
+  const texto = (chave, max, obrigatorio) => {
+    if (!(chave in entrada)) return true;
+    const limpo = limparTexto(entrada[chave], max);
+    if (limpo === null) return false;
+    if (!parcial && obrigatorio && limpo === "") return false;
+    campos[chave] = limpo;
+    return true;
+  };
+  if (!texto("nome", 120, true) || !texto("descricao", 500, false) ||
+      !texto("categoria", 60, false) || !texto("fotoUrl", 2000, false)) {
+    return { mensagem: "Dados do presente inválidos (nome até 120, descrição até 500, categoria até 60 caracteres)." };
+  }
+  if (!parcial && !("nome" in campos)) return { mensagem: "Nome do presente é obrigatório." };
+  if ("categoria" in campos && campos.categoria === "") campos.categoria = "Geral";
+  return { dados: campos };
+}
+
+async function presentesDoConvite(env, conviteId) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, nome, descricao, categoria, foto_url AS fotoUrl, criado_em AS criadoEm
+       FROM presentes WHERE convite_id = ? ORDER BY categoria, criado_em, id`
+  ).bind(conviteId).all();
+  return results;
+}
+
+async function presentesPublicos(env, slug) {
+  const convite = await env.DB.prepare(
+    "SELECT id FROM convites WHERE slug_publico = ? AND estado = 'publicado'"
+  ).bind(slug).first();
+  if (!convite) return erro(404, "Convite não encontrado.");
+  return json({ presentes: await presentesDoConvite(env, convite.id) });
+}
+
+async function gestaoListarPresentes(env, token) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  return json({ presentes: await presentesDoConvite(env, acesso.convite_id) });
+}
+
+async function gestaoCriarPresente(request, env, token) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const v = validarPresente(valor);
+  if (v.mensagem) return erro(400, v.mensagem);
+  const d = v.dados;
+  const r = await env.DB.prepare(
+    `INSERT INTO presentes (convite_id, nome, descricao, categoria, foto_url)
+     VALUES (?, ?, ?, ?, ?)`
+  ).bind(acesso.convite_id, d.nome, d.descricao || "", d.categoria || "Geral", d.fotoUrl || "").run();
+  const criado = await env.DB.prepare(
+    `SELECT id, nome, descricao, categoria, foto_url AS fotoUrl, criado_em AS criadoEm
+       FROM presentes WHERE id = ?`
+  ).bind(r.meta.last_row_id).first();
+  return json({ presente: criado }, 201);
+}
+
+async function gestaoAtualizarPresente(request, env, token, id) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  const { valor, falha } = await lerJson(request);
+  if (falha) return falha;
+  const v = validarPresente(valor, { parcial: true });
+  if (v.mensagem) return erro(400, v.mensagem);
+  const item = await env.DB.prepare(
+    "SELECT id FROM presentes WHERE id = ? AND convite_id = ?"
+  ).bind(Number(id), acesso.convite_id).first();
+  if (!item) return erro(404, "Presente não encontrado.");
+  const d = v.dados;
+  const sets = [];
+  const params = [];
+  for (const [col, chave] of [["nome", "nome"], ["descricao", "descricao"], ["categoria", "categoria"], ["foto_url", "fotoUrl"]]) {
+    if (chave in d) { sets.push(col + " = ?"); params.push(d[chave]); }
+  }
+  if (sets.length === 0) return erro(400, "Nada para atualizar.");
+  sets.push("atualizado_em = datetime('now')");
+  await env.DB.prepare(`UPDATE presentes SET ${sets.join(", ")} WHERE id = ?`).bind(...params, Number(id)).run();
+  const atualizado = await env.DB.prepare(
+    `SELECT id, nome, descricao, categoria, foto_url AS fotoUrl, criado_em AS criadoEm
+       FROM presentes WHERE id = ?`
+  ).bind(Number(id)).first();
+  return json({ presente: atualizado });
+}
+
+async function gestaoExcluirPresente(env, token, id) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  const r = await env.DB.prepare(
+    "DELETE FROM presentes WHERE id = ? AND convite_id = ?"
+  ).bind(Number(id), acesso.convite_id).run();
+  if (r.meta.changes === 0) return erro(404, "Presente não encontrado.");
+  return json({ ok: true });
+}
+
+async function gestaoEnviarFotoPresente(request, env, token, id) {
+  const acesso = await resolverGestao(env, token);
+  if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
+  const item = await env.DB.prepare(
+    "SELECT id FROM presentes WHERE id = ? AND convite_id = ?"
+  ).bind(Number(id), acesso.convite_id).first();
+  if (!item) return erro(404, "Presente não encontrado.");
+  if (!env.MIDIA) return erro(500, "Armazenamento de imagens indisponível.");
+  let form;
+  try { form = await request.formData(); } catch { return erro(400, "Envie a foto como formulário."); }
+  const arquivo = form.get("foto");
+  if (!arquivo || typeof arquivo.arrayBuffer !== "function") return erro(400, "Nenhuma foto enviada.");
+  const tipo = arquivo.type || "";
+  if (!/^image\/(jpeg|png|webp)$/.test(tipo)) return erro(400, "A foto deve ser JPEG, PNG ou WebP.");
+  if (arquivo.size > 4 * 1024 * 1024) return erro(400, "A foto deve ter no máximo 4 MB.");
+  const ext = tipo === "image/png" ? "png" : tipo === "image/webp" ? "webp" : "jpg";
+  const chave = `presentes/${acesso.convite_id}/${id}-${Date.now()}.${ext}`;
+  await env.MIDIA.put(chave, await arquivo.arrayBuffer(), { httpMetadata: { contentType: tipo } });
+  const fotoUrl = `/api/midias/${chave}`;
+  await env.DB.prepare(
+    "UPDATE presentes SET foto_url = ?, atualizado_em = datetime('now') WHERE id = ?"
+  ).bind(fotoUrl, Number(id)).run();
+  return json({ fotoUrl });
+}
+
+async function midiaPublica(env, chave) {
+  if (!chave.startsWith("presentes/") || chave.includes("..")) return erro(404, "Imagem não encontrada.");
+  if (!env.MIDIA) return erro(404, "Imagem não encontrada.");
+  const objeto = await env.MIDIA.get(chave);
+  if (!objeto) return erro(404, "Imagem não encontrada.");
+  return new Response(objeto.body, {
+    headers: {
+      "Content-Type": (objeto.httpMetadata && objeto.httpMetadata.contentType) || "image/jpeg",
+      "Cache-Control": "public, max-age=86400",
+    },
+  });
+}
+
 // ------------------------- admin -------------------------
 
 async function adminListarTemplates(env) {
@@ -538,6 +676,12 @@ export default {
       if (partes[1] === "convites" && partes.length === 4 && partes[3] === "rsvp" && metodo === "POST") {
         return await registrarRsvp(request, env, partes[2]);
       }
+      if (partes[1] === "convites" && partes.length === 4 && partes[3] === "presentes" && metodo === "GET") {
+        return await presentesPublicos(env, partes[2]);
+      }
+      if (partes[1] === "midias" && partes.length >= 3 && metodo === "GET") {
+        return await midiaPublica(env, partes.slice(2).join("/"));
+      }
       if (metodo === "POST" && partes.length === 2 && partes[1] === "pedidos") {
         return await criarPedido(request, env);
       }
@@ -546,6 +690,21 @@ export default {
       if (partes[1] === "gestao" && partes.length === 3) {
         if (metodo === "GET") return await gestaoObter(env, partes[2]);
         if (metodo === "PUT") return await gestaoAtualizar(request, env, partes[2]);
+      }
+
+      // Presentes da lista — só com o link de gestão do convite
+      if (partes[1] === "gestao" && partes[3] === "presentes") {
+        if (partes.length === 4) {
+          if (metodo === "GET") return await gestaoListarPresentes(env, partes[2]);
+          if (metodo === "POST") return await gestaoCriarPresente(request, env, partes[2]);
+        }
+        if (partes.length === 5) {
+          if (metodo === "PUT") return await gestaoAtualizarPresente(request, env, partes[2], partes[4]);
+          if (metodo === "DELETE") return await gestaoExcluirPresente(env, partes[2], partes[4]);
+        }
+        if (partes.length === 6 && partes[5] === "foto" && metodo === "POST") {
+          return await gestaoEnviarFotoPresente(request, env, partes[2], partes[4]);
+        }
       }
 
       // Admin
