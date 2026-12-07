@@ -35,7 +35,7 @@ const CAMPOS_TEXTO = ["nome", "data", "horario", "local", "endereco", "mapa",
 const LIMITE_MUSICA = 4 * 1024 * 1024; // 4 MB
 const CHAVE_PREVIA = "markys_preview_config";
 // Dados de venda da loja (Pix): preencher com a chave oficial e o preço do convite.
-const PIX_LOJA = { chave: "", preco: "" };
+const PIX_LOJA = { chave: "92984749921", preco: "R$ 50,00" };
 
 const $ = (seletor) => document.querySelector(seletor);
 const selectModelo = $("#f-modelo");
