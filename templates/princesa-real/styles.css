@@ -42,7 +42,6 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 #guestArt{width:100%;height:auto;border-radius:10px;margin-top:14px;border:1px solid #d6b87777}
 #rsvpForm textarea{font:inherit}
 
-
 /* Detalhes do tema: fotos incorporadas com degradê (sem emendas), ícones na paleta do modelo e adornos temáticos */
 .final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 88%,transparent 100%)}
 .portrait-photo{-webkit-mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%);mask-image:radial-gradient(ellipse 94% 94% at 50% 50%,#000 84%,transparent 99%)}
@@ -55,8 +54,6 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 .invitation h3::before{content:"♛";font-size:.55em;vertical-align:.45em;margin-right:.5em;color:var(--gold)}
 .invitation h3::after{content:"♛";font-size:.55em;vertical-align:.45em;margin-left:.5em;color:var(--gold)}
 .divider{letter-spacing:.45em;text-shadow:0 0 12px var(--gold)}
-
-
 
 /* Abertura definida: imagem fixa do convite -> vídeo de abertura -> vídeo das portas -> convite; flores nas laterais e retrato só com ajuste de encaixe */
 .capa-convite{display:block;width:min(88vw,430px);margin:22px auto 6px;padding:0;border:3px solid var(--gold);border-radius:10px;overflow:hidden;background:none;box-shadow:0 30px 60px #000a;cursor:pointer;transition:transform .6s ease,opacity .6s ease}
@@ -105,7 +102,6 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 .invitation-body{z-index:2;margin-top:-52px}
 .portrait-photo{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 97%);mask-image:linear-gradient(180deg,#000 62%,transparent 97%)}
 
-
 /* Luz da transição como na Floresta Encantada: tela inteira, crescente, abrindo e fechando */
 #transitionLight{background:radial-gradient(ellipse at 50% 45%,#fff 0%,#fffbea 30%,#ffe7a0 65%,#d6a33e 100%);transition:opacity .65s ease-in-out}
 #transitionLight.lit{opacity:1;transition:opacity .45s ease-in}
@@ -116,3 +112,16 @@ body{font-family:Jost,Arial,sans-serif;letter-spacing:.015em}
 .canto-tc,.canto-bc{left:50%;width:128px}
 .canto-tc{top:-4px;transform:translateX(-50%) rotate(180deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%)}
 .canto-bc{bottom:-4px;transform:translateX(-50%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 76%)}
+
+/* Botão TOQUE NO CONVITE sobre a capa */
+.capa-convite{position:relative}
+.toque-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;background:rgba(8,12,20,.74);color:#ffe9a8;border:1px solid rgba(255,233,168,.65);padding:11px 20px;border-radius:999px;font:600 .82rem/1 Arial,sans-serif;letter-spacing:.18em;white-space:nowrap;pointer-events:none;animation:toquePulse 1.6s ease-in-out infinite}
+@keyframes toquePulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
+
+/* Botão de parar música: pílula fixa e visível */
+.music-control{position:fixed;right:14px;bottom:14px;z-index:70;background:rgba(8,12,20,.85);color:#ffe9a8;border:1px solid rgba(255,233,168,.6);padding:10px 16px;border-radius:999px;font-weight:600;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px);cursor:pointer}
+
+/* Tratamento temático das fotos: cores do modelo + fusão nas bordas */
+.royal-portrait,.final-portrait{isolation:isolate}
+.royal-portrait::after,.final-portrait::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(233,167,191,.50) 0%,transparent 42%,transparent 58%,rgba(201,162,77,.50) 100%);mix-blend-mode:soft-light;pointer-events:none}
+.portrait-photo,.final-portrait img{filter:saturate(1.07) contrast(1.03)}

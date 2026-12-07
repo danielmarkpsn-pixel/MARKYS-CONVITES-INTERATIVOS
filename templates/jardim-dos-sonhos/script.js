@@ -114,7 +114,7 @@
       catch { showModal("Música", "O arquivo de música não pôde ser reproduzido."); }
     }
     playing = !audio.paused;
-    e("musicControl").textContent = playing ? "♫ Pausar" : "♫ Música";
+    e("musicControl").textContent = playing ? "⏸ Parar música" : "▶ Tocar música";
   };
 
   // Abertura: imagem do convite → vídeo de abertura → convite
@@ -169,7 +169,7 @@
     e("envelope").classList.add("abrindo");
     audio.play().then(() => {
       playing = true;
-      e("musicControl").textContent = "♫ Pausar";
+      e("musicControl").textContent = "⏸ Parar música";
     }).catch(() => {});
     setTimeout(startCinema, 650);
   };
