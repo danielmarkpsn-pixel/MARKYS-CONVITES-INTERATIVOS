@@ -30,6 +30,21 @@
     });
   }
 
+
+  // Foto de encerramento: se a prévia ou a instância não trouxer uma,
+  // usa a foto padrão do modelo (a do config.js de demonstração).
+  function completarFotoFinal(config, seguir) {
+    if (config.fotoFinal) { seguir(); return; }
+    carregarScript("config.js", function () {
+      var demo = window.CONVITE_CONFIG || {};
+      if (typeof demo.fotoFinal === "string" && demo.fotoFinal) {
+        config.fotoFinal = demo.fotoFinal;
+      }
+      window.CONVITE_CONFIG = config;
+      seguir();
+    });
+  }
+
   // Proteção do convite em produção (modo prévia): marca d'água visível
   // sobre todo o convite e o máximo de bloqueios contra cópia indevida —
   // sem menu de contexto, sem arrastar imagens/vídeo, sem seleção/cópia
@@ -91,7 +106,9 @@
       window.CONVITE_CONFIG = configPrevia;
       window.CONVITE_PREVIA = true;
       protegerPrevia();
-      carregarScript("script.js?v=1");
+      completarFotoFinal(configPrevia, function () {
+        carregarScript("script.js?v=1");
+      });
       return;
     }
     // Sem config de prévia válido: segue o fluxo normal (demo ou "?i=").
@@ -118,7 +135,9 @@
       });
       window.CONVITE_CONFIG = config;
       window.CONVITE_SLUG = slug;
-      carregarScript("script.js?v=1");
+      completarFotoFinal(config, function () {
+        carregarScript("script.js?v=1");
+      });
     })
     .catch(function () {
       carregarDemo();
