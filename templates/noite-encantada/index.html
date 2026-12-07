@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/abertura.webp">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <aside style="position:relative;z-index:10;text-align:center;padding:10px;background:#1c315a;color:#ffe6a7">Demonstração • dados fictícios • <a href="../../index.html" style="color:inherit">Voltar à loja</a></aside>
@@ -24,16 +24,14 @@
 <audio id="music" loop preload="metadata"></audio>
 <main>
 <section class="opening" id="opening">
-<p class="eyebrow">Você recebeu um convite</p>
-<h1>Um convite especial</h1>
-<button id="envelope" class="envelope" aria-label="Abrir convite">
-<span class="back"></span>
-<span class="paper"><span class="paper-crown" aria-hidden="true">♛</span><em>Valentina</em></span>
-<span class="front"></span>
-<span class="flap"></span>
-<span class="seal">❧</span>
+<button id="envelope" class="capa-convite" aria-label="Abrir convite">
+<img src="assets/capa-convite.webp" alt="Convite Noite Encantada">
 </button>
-<p class="hint">✧ Toque no envelope para abrir ✧</p>
+</section>
+<section id="cinema" class="cinema" hidden>
+<video id="introVideo" muted playsinline preload="none" poster="assets/capa-convite.webp" data-src="assets/abertura-vitrine.mp4"></video>
+<button id="skipVideo" type="button">Pular vídeo ›</button>
+<button id="playVideo" type="button" hidden>Reproduzir vídeo</button>
 </section>
 <section class="invitation" id="invitation" hidden>
 <figure class="royal-portrait" id="portrait" hidden><img class="portrait-photo" id="portraitPhoto" alt="Retrato da debutante"></figure>
