@@ -10,12 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Convite Especial • Aniversário">
 <meta property="og:description" content="Você recebeu um convite especial. Toque no envelope para abrir.">
-<meta property="og:image" content="assets/abertura.webp">
+<meta property="og:image" content="assets/capa-convite.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/abertura.webp">
+<link rel="preload" as="image" href="assets/capa-convite.webp">
 <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
@@ -25,7 +25,7 @@
 <main>
 <section class="opening" id="opening">
 <button id="envelope" class="capa-convite" aria-label="Abrir convite">
-<img src="assets/capa-convite.webp" alt="Convite Black & Gold"><span class="toque-hint">TOQUE NO CONVITE</span>
+<img src="assets/capa-convite.webp" alt="Convite Black & Gold"><span class="toque-hint">✦ Toque no envelope para abrir ✦</span>
 </button>
 </section>
 <section id="cinema" class="cinema" hidden>
@@ -79,7 +79,7 @@
 <button id="closeModal" aria-label="Fechar" class="close">×</button>
 <h3 id="modalTitle"></h3>
 <p id="modalContent"></p>
-<img id="guestArt" hidden alt="">
+<div class="art-wrap" id="artWrap" hidden><img id="guestArt" alt=""><p id="artText" hidden></p></div>
 <button id="copyPix" hidden type="button">Copiar chave Pix</button>
 <p id="copyStatus" role="status"></p>
 <button id="understood" hidden type="button">Entendi</button>
