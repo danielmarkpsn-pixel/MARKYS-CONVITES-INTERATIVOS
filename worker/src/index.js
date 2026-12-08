@@ -19,7 +19,7 @@ const BASE62 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const CAMPOS_CONVITE = {
   nome: 120, data: 10, horario: 5, local: 160, endereco: 200,
   mensagem: 500, mapa: 500, pix: 140, pixValor: 40, manual: 1000,
-  traje: 200, musica: 500, foto: 300, fotoFinal: 300,
+  traje: 200, musica: 500, foto: 300, fotoFinal: 300, idade: 3, iniciais: 40,
 };
 const CAMPOS_URL = new Set(["mapa", "musica", "foto", "fotoFinal"]);
 
@@ -136,6 +136,9 @@ function validarDadosConvite(entrada, { parcial = false } = {}) {
     }
     if (chave === "horario" && limpo !== "" && !/^\d{2}:\d{2}$/.test(limpo)) {
       return { mensagem: "Campo horario deve estar no formato HH:MM." };
+    }
+    if (chave === "idade" && limpo !== "" && !/^\d{1,3}$/.test(limpo)) {
+      return { mensagem: "Campo idade deve ser um número." };
     }
     dados[chave] = limpo;
   }
