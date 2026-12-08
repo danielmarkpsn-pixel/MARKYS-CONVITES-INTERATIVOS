@@ -8,6 +8,23 @@
     ? new Date(c.data + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
     : "A definir";
   set("name", c.nome || "Os Noivos");
+  // Iniciais do casal (editáveis na personalização; derivadas dos nomes se vazias)
+  (function () {
+    var markEl = document.querySelector(".couple-mark span");
+    if (!markEl) return;
+    var iniciais = String(c.iniciais || "").trim();
+    if (!iniciais) {
+      var partes = String(c.nome || "").split("&").map(function (s) { return s.trim(); }).filter(Boolean);
+      if (partes.length >= 2 && partes[0] && partes[1]) {
+        var meio = " ❧ ";
+        var atual = markEl.textContent.trim();
+        var m = /^(\S)(.*)(\S)$/.exec(atual);
+        if (m && m[2]) meio = m[2];
+        iniciais = partes[0][0].toUpperCase() + meio + partes[1][0].toUpperCase();
+      }
+    }
+    if (iniciais) markEl.textContent = iniciais;
+  })();
   set("message", c.mensagem);
   set("date", formattedDate);
   set("time", c.horario || "A definir");

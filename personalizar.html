@@ -40,6 +40,16 @@
 <label for="f-nome" id="label-nome">Nome</label>
 <input id="f-nome" name="nome" type="text" maxlength="80" autocomplete="off">
 </div>
+<div class="campo" id="campo-idade" hidden>
+<label for="f-idade">Idade do aniversariante</label>
+<input id="f-idade" name="idade" type="number" min="1" max="120" inputmode="numeric" placeholder="Ex.: 10">
+<p class="ajuda">A idade aparece no convite, abaixo do nome.</p>
+</div>
+<div class="campo" id="campo-iniciais" hidden>
+<label for="f-iniciais">Iniciais do casal</label>
+<input id="f-iniciais" name="iniciais" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: A ❧ R">
+<p class="ajuda">As iniciais aparecem no convite, abaixo dos nomes. Se deixar em branco, usamos as primeiras letras dos nomes.</p>
+</div>
 <div class="pz-duo">
 <div class="campo">
 <label for="f-data">Data</label>
