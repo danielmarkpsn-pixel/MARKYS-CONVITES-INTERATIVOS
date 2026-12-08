@@ -41,4 +41,13 @@ INSERT OR IGNORE INTO templates (slug, nome, categoria, recursos, video_url, cap
    NULL, 'assets/capas/mundo-blox.webp', 'ativo', 5000, 1),
   ('circo-magico', 'Circo Mágico', 'aniversário',
    '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
-   NULL, 'assets/capas/circo-magico.webp', 'ativo', 5000, 1);
+   NULL, 'assets/capas/circo-magico.webp', 'ativo', 5000, 1),   
+  ('boneca-fashion', 'Boneca Fashion', 'aniversário',    
+  '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',    
+  NULL, 'assets/capas/boneca-fashion.webp', 'ativo', 5000, 1),   
+  ('kpop-star', 'K-pop Star', 'aniversário',    
+  '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',    
+  NULL, 'assets/capas/kpop-star.webp', 'ativo', 5000, 1),   
+  ('unicornio-magico', 'Unicórnio Mágico', 'aniversário',    
+  '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',    
+  NULL, 'assets/capas/unicornio-magico.webp', 'ativo', 5000, 1);

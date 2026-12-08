@@ -1,0 +1,4 @@
+// Dados desta instância do convite (demonstração).
+// As chaves seguem o manifest.json do template. Na Etapa 3 (backend),
+// este arquivo será gerado a partir dos dados do pedido do comprador.
+window.CONVITE_CONFIG={nome:"Helena",data:"2027-12-11",horario:"15:00",local:"Salão Arco-íris Eventos (exemplo)",endereco:"Endereço ilustrativo",mensagem:"Venha viver um dia mágico comigo: unicórnios, arco-íris e muita alegria na minha festa de 6 anos!",mapa:"https://www.google.com/maps/search/?api=1&query=Sal%C3%A3o%20Arco-%C3%ADris%20Eventos%20%28exemplo%29",pix:"exemplo@markys.com.br",pixValor:"R$ 50,00",manual:"Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.",traje:"Traje lilás, rosa ou branco — venha pronto para brincar no jardim mágico",musica:"",foto:"assets/aniversariante.webp",fotoFinal:"assets/encerramento.webp"};

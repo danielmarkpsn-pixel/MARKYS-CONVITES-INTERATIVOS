@@ -1,0 +1,4 @@
+// Dados desta instância do convite (demonstração).
+// As chaves seguem o manifest.json do template. Na Etapa 3 (backend),
+// este arquivo será gerado a partir dos dados do pedido do comprador.
+window.CONVITE_CONFIG={nome:"Valentina",data:"2027-11-27",horario:"17:00",local:"Espaço Pop Eventos (exemplo)",endereco:"Endereço ilustrativo",mensagem:"Prepare o lightstick: a maior festa K-pop começa agora. Venha dançar e celebrar comigo!",mapa:"https://www.google.com/maps/search/?api=1&query=Espa%C3%A7o%20Pop%20Eventos%20%28exemplo%29",pix:"exemplo@markys.com.br",pixValor:"R$ 50,00",manual:"Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.",traje:"Traje pop — roxo, magenta ou neon é bem-vindo",musica:"",foto:"assets/aniversariante.webp",fotoFinal:"assets/encerramento.webp"};
