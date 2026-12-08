@@ -8,6 +8,16 @@
     ? new Date(c.data + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
     : "A definir";
   set("name", c.nome || "Nome da Debutante");
+  // Idade do aniversariante (editável na personalização; 15 anos é fixo no HTML)
+  (function () {
+    var idade = parseInt(c.idade, 10);
+    var anosEl = document.querySelector(".years span");
+    var rotuloEl = document.querySelector(".years small");
+    if (anosEl && !isNaN(idade) && idade > 0) {
+      anosEl.textContent = idade;
+      if (rotuloEl) rotuloEl.textContent = idade === 1 ? "ano" : "anos";
+    }
+  })();
   set("message", c.mensagem);
   set("date", formattedDate);
   set("time", c.horario || "A definir");
