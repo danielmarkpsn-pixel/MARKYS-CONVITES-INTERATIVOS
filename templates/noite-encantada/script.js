@@ -104,7 +104,6 @@
   };
   toggle("guide", !!c.manual);
   e("understood").onclick = hideModal;
-  const regras = ["Confirme sua presença", "Seja pontual", "Convidado não convida", "Não atrapalhe o fotógrafo", "Tire muitas fotos e marque os anfitriões nas redes sociais", "Aproveite bastante a festa", "Espere os doces serem servidos", "Não cause confusões", "Evite comentários negativos", "Não leve itens da decoração"];
   function showArt(title, content, art) {
     showModal(title, content);
     modal.dataset.art = "image";
