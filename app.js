@@ -6,7 +6,7 @@ const catalog = [
  {id:"black-and-gold",cover:"assets/capas/black-and-gold.webp",name:"Black & Gold",category:"aniversário",initial:"B",dark:"#17171d",light:"#64605a",description:"Brilho e sofisticação para uma noite especial."},
  {id:"noite-encantada",cover:"assets/capas/noite-encantada.webp",name:"Noite Encantada",category:"15 anos",initial:"N",dark:"#1c315a",light:"#6078a1",description:"Um baile de estrelas e momentos inesquecíveis."},
  {id:"amor-eterno",cover:"assets/capas/amor-eterno.webp",name:"Amor Eterno",category:"casamento",initial:"A",dark:"#725a59",light:"#c0a4a0",description:"Uma apresentação delicada e cheia de emoção."},
- {id:"catedral-eterna",cover:"assets/capas/catedral-eterna.webp",name:"Catedral Eterna",category:"casamento",initial:"C",dark:"#33241c",light:"#8a6d4d",description:"Uma cerimônia de fé e amor sob as bênçãos do céu."},
+ {id:"catedral-eterna",cover:"assets/capas/catedral-eterna.webp",name:"Catedral do Amor",category:"casamento",initial:"C",dark:"#33241c",light:"#8a6d4d",description:"Uma cerimônia de fé e amor sob as bênçãos do céu."},
  {id:"rose-chic",cover:"assets/capas/rose-chic.webp",name:"Rosé Chic",category:"aniversário",initial:"R",dark:"#3a2230",light:"#a86a72",description:"Elegância rosé, pérolas e dourado suave para celebrar em grande estilo."},
  {id:"anos-20-dourado",cover:"assets/capas/anos-20-dourado.webp",name:"Anos 20 Dourado",category:"aniversário",initial:"A",dark:"#14100a",light:"#8a6d2f",description:"Jazz, brilho e glamour Art Déco dos anos 20."}
 ];
