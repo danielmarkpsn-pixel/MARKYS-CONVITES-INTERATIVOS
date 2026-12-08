@@ -32,4 +32,13 @@ INSERT OR IGNORE INTO templates (slug, nome, categoria, recursos, video_url, cap
    NULL, 'assets/capas/rose-chic.webp', 'ativo', 5000, 1),
   ('anos-20-dourado', 'Anos 20 Dourado', 'aniversário',
    '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
-   NULL, 'assets/capas/anos-20-dourado.webp', 'ativo', 5000, 1);
+   NULL, 'assets/capas/anos-20-dourado.webp', 'ativo', 5000, 1),
+  ('mundo-gamer', 'Mundo Gamer', 'aniversário',
+   '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
+   NULL, 'assets/capas/mundo-gamer.webp', 'ativo', 5000, 1),
+  ('mundo-blox', 'Mundo Blox', 'aniversário',
+   '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
+   NULL, 'assets/capas/mundo-blox.webp', 'ativo', 5000, 1),
+  ('circo-magico', 'Circo Mágico', 'aniversário',
+   '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
+   NULL, 'assets/capas/circo-magico.webp', 'ativo', 5000, 1);

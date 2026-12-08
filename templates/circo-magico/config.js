@@ -1,0 +1,4 @@
+// Dados desta instância do convite (demonstração).
+// As chaves seguem o manifest.json do template. Na Etapa 3 (backend),
+// este arquivo será gerado a partir dos dados do pedido do comprador.
+window.CONVITE_CONFIG={nome:"Miguel",data:"2027-10-02",horario:"17:00",local:"Circo Estrela Eventos (exemplo)",endereco:"Endereço ilustrativo",mensagem:"O espetáculo vai começar! Venha rir, se encantar e celebrar comigo sob a lona do circo!",mapa:"https://www.google.com/maps/search/?api=1&query=Circo%20Estrela%20Eventos%20%28exemplo%29",pix:"exemplo@markys.com.br",pixValor:"R$ 50,00",manual:"Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.",traje:"Traje colorido e confortável — venha pronto para brincar",musica:"",foto:"assets/aniversariante.webp",fotoFinal:"assets/encerramento.webp"};

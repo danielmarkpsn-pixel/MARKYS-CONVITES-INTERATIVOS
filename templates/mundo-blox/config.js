@@ -1,0 +1,4 @@
+// Dados desta instância do convite (demonstração).
+// As chaves seguem o manifest.json do template. Na Etapa 3 (backend),
+// este arquivo será gerado a partir dos dados do pedido do comprador.
+window.CONVITE_CONFIG={nome:"Lucas",data:"2027-09-18",horario:"15:00",local:"Salão Bloquinhos Eventos (exemplo)",endereco:"Endereço ilustrativo",mensagem:"Monte, explore e divirta-se: minha festa de bloquinhos vai ser incrível!",mapa:"https://www.google.com/maps/search/?api=1&query=Sal%C3%A3o%20Bloquinhos%20Eventos%20%28exemplo%29",pix:"exemplo@markys.com.br",pixValor:"R$ 50,00",manual:"Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.",traje:"Traje confortável — venha pronto para brincar e construir",musica:"",foto:"assets/aniversariante.webp",fotoFinal:"assets/encerramento.webp"};

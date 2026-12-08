@@ -8,7 +8,10 @@ const catalog = [
  {id:"amor-eterno",cover:"assets/capas/amor-eterno.webp",name:"Amor Eterno",category:"casamento",initial:"A",dark:"#725a59",light:"#c0a4a0",description:"Uma apresentação delicada e cheia de emoção."},
  {id:"catedral-eterna",cover:"assets/capas/catedral-eterna.webp",name:"Catedral do Amor",category:"casamento",initial:"C",dark:"#33241c",light:"#8a6d4d",description:"Uma cerimônia de fé e amor sob as bênçãos do céu."},
  {id:"rose-chic",cover:"assets/capas/rose-chic.webp",name:"Rosé Chic",category:"aniversário",initial:"R",dark:"#3a2230",light:"#a86a72",description:"Elegância rosé, pérolas e dourado suave para celebrar em grande estilo."},
- {id:"anos-20-dourado",cover:"assets/capas/anos-20-dourado.webp",name:"Anos 20 Dourado",category:"aniversário",initial:"A",dark:"#14100a",light:"#8a6d2f",description:"Jazz, brilho e glamour Art Déco dos anos 20."}
+ {id:"anos-20-dourado",cover:"assets/capas/anos-20-dourado.webp",name:"Anos 20 Dourado",category:"aniversário",initial:"A",dark:"#14100a",light:"#8a6d2f",description:"Jazz, brilho e glamour Art Déco dos anos 20."},
+ {id:"mundo-gamer",cover:"assets/capas/mundo-gamer.webp",name:"Mundo Gamer",category:"aniversário",initial:"M",dark:"#0d1526",light:"#39ff6a",description:"Controles, pixels e neon para uma festa cheia de aventura."},
+ {id:"mundo-blox",cover:"assets/capas/mundo-blox.webp",name:"Mundo Blox",category:"aniversário",initial:"M",dark:"#1b2a6b",light:"#ffc93c",description:"Um mundo de bloquinhos coloridos para montar e brincar."},
+ {id:"circo-magico",cover:"assets/capas/circo-magico.webp",name:"Circo Mágico",category:"aniversário",initial:"C",dark:"#2a0a0a",light:"#f5c542",description:"Lona, palhaço e pipoca: o espetáculo vai começar."}
 ];
 const cards=document.querySelector("#cards");
 const dialog=document.querySelector("#preview");
@@ -29,7 +32,7 @@ function render(filter="todos"){
   const info=document.createElement("div");info.className="product-info";
   const h3=document.createElement("h3");h3.textContent=item.name;
   const p=document.createElement("p");p.textContent=catLabel;
-  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado";
+  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado"||item.id==="mundo-gamer"||item.id==="mundo-blox"||item.id==="circo-magico";
   const btnP=document.createElement("button");btnP.type="button";btnP.className="btn-personalizar";btnP.textContent="Personalizar este modelo ✎";btnP.addEventListener("click",()=>{location.href="personalizar.html?modelo="+item.id;});
   const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Edite e veja a prévia na tela de personalização":"Em preparação • Indisponível para compra";
   info.append(h3,p,btnP,soon);article.append(art,info);cards.append(article);
