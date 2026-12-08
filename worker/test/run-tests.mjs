@@ -247,6 +247,50 @@ await teste("admin lista pedidos e convites", async () => {
   assert.equal(c.dados.convites[0].totalRsvps, 1);
 });
 
+await teste("RSVP com campos ricos grava acompanhantes, restrição e mensagem", async () => {
+  const r = await chamar("POST", `/api/convites/${conviteCriado.slugPublico}/rsvp`, {
+    body: { nome: "Convidada Rica", resposta: "sim", acompanhantes: 2, restricao: "vegetariana, sem glúten", mensagem: "Mal posso esperar!" },
+  });
+  assert.equal(r.status, 201);
+  const lista = await chamar("GET", `/api/admin/convites/${conviteCriado.id}/rsvps`, { headers: ADMIN });
+  assert.equal(lista.status, 200);
+  const rica = lista.dados.convidados.find((c) => c.nome === "Convidada Rica");
+  assert.ok(rica);
+  assert.equal(rica.acompanhantes, 2);
+  assert.equal(rica.restricao, "vegetariana, sem glúten");
+  assert.equal(rica.mensagem, "Mal posso esperar!");
+  const gestao = await chamar("GET", `/api/gestao/${tokenAtual || conviteCriado.tokenEdicao}`);
+  const ricaGestao = gestao.dados.convidados.find((c) => c.nome === "Convidada Rica");
+  assert.ok(ricaGestao);
+  assert.equal(ricaGestao.acompanhantes, 2);
+  assert.equal(ricaGestao.restricao, "vegetariana, sem glúten");
+  assert.equal(ricaGestao.mensagem, "Mal posso esperar!");
+});
+
+await teste("RSVP retrocompatível: só nome+resposta grava com padrões", async () => {
+  const r = await chamar("POST", `/api/convites/${conviteCriado.slugPublico}/rsvp`, {
+    body: { nome: "Convidado Antigo", resposta: "nao" },
+  });
+  assert.equal(r.status, 201);
+  const lista = await chamar("GET", `/api/admin/convites/${conviteCriado.id}/rsvps`, { headers: ADMIN });
+  const antigo = lista.dados.convidados.find((c) => c.nome === "Convidado Antigo");
+  assert.ok(antigo);
+  assert.equal(antigo.acompanhantes, 0);
+  assert.equal(antigo.restricao, "");
+  assert.equal(antigo.mensagem, "");
+});
+
+await teste("RSVP rejeita acompanhantes e textos inválidos", async () => {
+  const slug = conviteCriado.slugPublico;
+  const r1 = await chamar("POST", `/api/convites/${slug}/rsvp`, { body: { nome: "X", resposta: "sim", acompanhantes: 11 } });
+  assert.equal(r1.status, 400);
+  const r2 = await chamar("POST", `/api/convites/${slug}/rsvp`, { body: { nome: "X", resposta: "sim", acompanhantes: "abc" } });
+  assert.equal(r2.status, 400);
+  const r3 = await chamar("POST", `/api/convites/${slug}/rsvp`, { body: { nome: "X", resposta: "sim", restricao: "a".repeat(201) } });
+  assert.equal(r3.status, 400);
+  const r4 = await chamar("POST", `/api/convites/${slug}/rsvp`, { body: { nome: "X", resposta: "sim", mensagem: "a".repeat(501) } });
+  assert.equal(r4.status, 400);
+});
 
 await teste("presentes: fluxo de gestão (criar, listar, editar, foto, excluir)", async () => {
   const token = tokenAtual || conviteCriado.tokenEdicao;
