@@ -400,7 +400,7 @@ $("#f-musica-url").addEventListener("input", (evento) => {
   const link = evento.target.value.trim(); 
   if (link && !ehAudioDireto(link)) { 
     mostrarErro(MENSAGEM_LINK_MUSICA); 
-  } else if (erroEl.textContent === MENSAGEM_LINK_MUSI             CA) { 
+  } else if (erroEl.textContent === MENSAGEM_LINK_MUSICA) {
     ocultarErro(); 
   }
   salvarRascunho();
