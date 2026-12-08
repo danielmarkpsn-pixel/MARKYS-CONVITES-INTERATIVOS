@@ -36,7 +36,7 @@ INSERT OR IGNORE INTO templates (slug, nome, categoria, recursos, video_url, cap
   ('mundo-gamer', 'Mundo Gamer', 'aniversário',
    '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
    NULL, 'assets/capas/mundo-gamer.webp', 'ativo', 5000, 1),
-  ('mundo-blox', 'Mundo Blox', 'aniversário',
+  ('mundo-blox', 'Mundo dos Blocos', 'aniversário',
    '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
    NULL, 'assets/capas/mundo-blox.webp', 'ativo', 5000, 1),
   ('circo-magico', 'Circo Mágico', 'aniversário',
