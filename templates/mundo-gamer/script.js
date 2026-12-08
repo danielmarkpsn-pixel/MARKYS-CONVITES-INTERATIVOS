@@ -7,7 +7,7 @@
   const formattedDate = c.data
     ? new Date(c.data + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
     : "A definir";
-  set("name", c.nome || "Nome da Debutante");
+  set("name", c.nome || "Nome do aniversariante");
   // Idade do aniversariante (editável na personalização; 15 anos é fixo no HTML)
   (function () {
     var idade = parseInt(c.idade, 10);
@@ -49,7 +49,7 @@
 
   const link = (id, url) => { if (/^https:\/\//i.test(url || "")) { e(id).href = url; toggle(id, true); } };
 
-  // RSVP (demonstração: nada é enviado ou armazenado)
+  // RSVP: com slug (?i=) registra no backend; sem slug, é demonstração
   toggle("rsvp", true);
   e("rsvp").onclick = () => {
     showModal("Confirme sua presença", "");
@@ -62,7 +62,7 @@
     }
     e("guestName").focus();
   };
-  e("rsvpForm").onsubmit = ev => {
+  e("rsvpForm").onsubmit = async ev => {
     ev.preventDefault();
     const name = e("guestName").value.trim();
     if (!name) { e("guestName").focus(); return; }
@@ -72,10 +72,29 @@
     if (btn.disabled) return;
     btn.disabled = true;
     try {
-      /* Demonstração: nenhuma resposta é enviada ou armazenada. Quando o backend existir, registrar a resposta aqui e exibir a confirmação. */
-      showModal("Demonstração", "Nenhuma resposta foi enviada ou armazenada.");
+            const slug = window.CONVITE_SLUG;
+      if (!slug) {
+        showModal("Demonstração", "Nenhuma resposta foi enviada ou armazenada.");
+        return;
+      }
+      const acompanhantes = Math.max(0, Math.min(10, parseInt(e("guestCompanions").value, 10) || 0));
+      const resposta = await fetch((window.MARKYS_API_BASE || "") + "/api/convites/" + encodeURIComponent(slug) + "/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: name,
+          resposta: answer,
+          acompanhantes,
+          restricao: e("guestDietary").value.trim(),
+          mensagem: e("guestMessage").value.trim()
+        })
+      });
+      if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+      showModal("Resposta registrada!", answer === "sim"
+        ? "Obrigado! Sua presença foi confirmada."
+        : "Obrigado! Registramos que você não poderá participar.");
     } catch {
-      alert("Não foi possível registrar sua resposta. Tente novamente.");
+      showModal("Não foi possível registrar", "Sua resposta não foi registrada. Verifique sua conexão e tente novamente.");
     } finally {
       btn.disabled = false;
     }

@@ -93,6 +93,9 @@ body{background:#2c1f1d}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 /* Rodada 2: fim da foto fantasma no fundo, degradê mais longo */
 .invitation{background:radial-gradient(ellipse at 50% 0%,rgba(255,222,140,.10),transparent 55%),linear-gradient(#54382fe0,#2c1f1df2),#3a2b28}
 .final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 32%,#000 75%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 32%,#000 75%,transparent 100%)}
+
+/* Título da contagem regressiva sempre em uma linha */
+.invitation-body h3:has(+ .countdown){white-space:nowrap;font-size:clamp(1.45rem,7vw,2rem)}
 .portrait-photo{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
 
 /* Moldura da foto do cliente: segue o padrão do template */
