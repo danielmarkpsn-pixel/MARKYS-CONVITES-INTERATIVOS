@@ -108,6 +108,15 @@ function limparTexto(valor, max) {
   return limpo;
 }
 
+// Acompanhantes do RSVP: ausente vira 0 (retrocompatível com corpos
+// antigos só com nome+resposta). Aceita número ou string de dígitos.
+function validarAcompanhantes(valor) {
+  if (valor === undefined || valor === null || valor === "") return 0;
+  const n = typeof valor === "number" ? valor : (typeof valor === "string" && /^\d+$/.test(valor.trim()) ? Number(valor.trim()) : NaN);
+  if (!Number.isInteger(n) || n < 0 || n > 10) return null;
+  return n;
+}
+
 function urlValida(valor) {
   if (valor === "") return true;
   if (valor.startsWith("https://")) {
@@ -245,9 +254,21 @@ async function registrarRsvp(request, env, slugPublico) {
   if (valor.resposta !== "sim" && valor.resposta !== "nao") {
     return erro(400, 'Resposta deve ser "sim" ou "nao".');
   }
+    const acompanhantes = validarAcompanhantes(valor.acompanhantes);
+  if (acompanhantes === null) {
+    return erro(400, "Acompanhantes deve ser um número inteiro de 0 a 10.");
+  }
+  const restricao = valor.restricao === undefined ? "" : limparTexto(valor.restricao, 200);
+  if (restricao === null) {
+    return erro(400, "Restrição alimentar inválida (até 200 caracteres).");
+  }
+  const mensagem = valor.mensagem === undefined ? "" : limparTexto(valor.mensagem, 500);
+  if (mensagem === null) {
+    return erro(400, "Mensagem inválida (até 500 caracteres).");
+  }
   await env.DB.prepare(
-    "INSERT INTO convidados (convite_id, nome, resposta) VALUES (?, ?, ?)"
-  ).bind(convite.id, nome, valor.resposta).run();
+    "INSERT INTO convidados (convite_id, nome, resposta, acompanhantes, restricao, mensagem) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(convite.id, nome, valor.resposta, acompanhantes, restricao, mensagem).run();
   return json({ ok: true }, 201);
 }
 
@@ -283,7 +304,7 @@ async function gestaoObter(env, token) {
   const acesso = await resolverGestao(env, token);
   if (!acesso) return erro(404, "Link de gestão inválido, revogado ou expirado.");
   const { results: convidados } = await env.DB.prepare(
-    "SELECT id, nome, resposta, criado_em FROM convidados WHERE convite_id = ? ORDER BY criado_em, id"
+    "SELECT id, nome, resposta, acompanhantes, restricao, mensagem, criado_em FROM convidados WHERE convite_id = ? ORDER BY criado_em, id"
   ).bind(acesso.convite_id).all();
   return json({
     convite: {
@@ -639,7 +660,7 @@ async function adminListarRsvps(env, conviteId) {
   const convite = await env.DB.prepare("SELECT id FROM convites WHERE id = ?").bind(conviteId).first();
   if (!convite) return erro(404, "Convite não encontrado.");
   const { results } = await env.DB.prepare(
-    "SELECT id, nome, resposta, criado_em FROM convidados WHERE convite_id = ? ORDER BY criado_em, id"
+    "SELECT id, nome, resposta, acompanhantes, restricao, mensagem, criado_em FROM convidados WHERE convite_id = ? ORDER BY criado_em, id"
   ).bind(conviteId).all();
   return json({ convidados: results });
 }
