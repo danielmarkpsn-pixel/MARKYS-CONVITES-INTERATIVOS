@@ -35,7 +35,7 @@ function render(filter="todos"){
   const info=document.createElement("div");info.className="product-info";
   const h3=document.createElement("h3");h3.textContent=item.name;
   const p=document.createElement("p");p.textContent=catLabel;
-  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado"||item.id==="mundo-gamer"||item.id==="mundo-blox"||item.id==="circo-magico";
+  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado"||item.id==="mundo-gamer"||item.id==="mundo-blox"||item.id==="circo-magico"||item.id==="boneca-fashion"||item.id==="kpop-star"||item.id==="unicornio-magico";
   const btnP=document.createElement("button");btnP.type="button";btnP.className="btn-personalizar";btnP.textContent="Personalizar este modelo ✎";btnP.addEventListener("click",()=>{location.href="personalizar.html?modelo="+item.id;});
   const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Edite e veja a prévia na tela de personalização":"Em preparação • Indisponível para compra";
   info.append(h3,p,btnP,soon);article.append(art,info);cards.append(article);
