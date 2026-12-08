@@ -65,7 +65,7 @@ body{background:#031711}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 @keyframes toquePulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
 
 /* Botão de parar música: pílula fixa e visível */
-.music-control{position:fixed;right:14px;bottom:14px;z-index:70;background:rgba(8,12,20,.85);color:#ffe9a8;border:1px solid rgba(255,233,168,.6);padding:10px 16px;border-radius:999px;font-weight:600;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px);cursor:pointer}
+.music-control{position:fixed;right:14px;top:14px;z-index:70;background:rgba(8,12,20,.85);color:#ffe9a8;border:1px solid rgba(255,233,168,.6);padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px);cursor:pointer}
 
 /* Tratamento temático das fotos: cores do modelo + fusão nas bordas */
 .royal-portrait,.final-portrait{isolation:isolate}
@@ -91,3 +91,6 @@ body{background:#031711}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 .royal-portrait::before{content:"";position:absolute;left:4%;right:4%;top:10px;height:170px;z-index:3;pointer-events:none;border:2px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 0 22px rgba(229,199,125,.28),inset 0 0 18px rgba(229,199,125,.18)}
 .invitation{--seam:clamp(64px,14vw,96px)}
 .final-portrait img,#finalPhoto{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 80%,transparent 100%)}
+
+/* Degrade no retrato como nos outros modelos */
+.portrait-photo{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}

@@ -95,6 +95,7 @@
 <div class="campo">
 <label for="f-musica-url">Música — link (URL)</label>
 <input id="f-musica-url" name="musicaUrl" type="url" maxlength="500" autocomplete="off" placeholder="https://…/musica.mp3">
+  <p class="ajuda">Use o link direto do arquivo de áudio (.mp3). Links de YouTube ou Spotify não tocam no convite — nesse caso, envie o arquivo abaixo.</p>
 </div>
 <div class="campo">
 <label for="f-musica-arquivo">Música — ou envie o arquivo de áudio</label>
@@ -164,7 +165,7 @@
 <aside class="pz-preview" aria-labelledby="pz-h-previa">
 <h2 id="pz-h-previa">Prévia ao vivo</h2>
 <div class="pz-phone">
-<iframe id="pz-iframe" title="Prévia do convite no modelo escolhido" loading="lazy"></iframe>
+<iframe id="pz-iframe" title="Prévia do convite no modelo escolhido" loading="lazy" allow="autoplay"></iframe>
 <div class="pz-watermark" aria-hidden="true"></div>
 </div>
 <p class="ajuda">Toque no envelope dentro da prévia para abrir o convite, como o convidado fará.</p>

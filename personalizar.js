@@ -77,6 +77,7 @@ let slugAtual = (() => {
   return MODELOS.some((m) => m.id === pedido) ? pedido : MODELOS[0].id;
 })();
 let musicaArquivo = ""; // data URL do áudio enviado ("" = nenhum)
+let musicaBlobUrl = ""; // URL temporária do arquivo enviado, só para a prévia (não ocupa a cota do sessionStorage)
 // Migração de privacidade: versões anteriores salvavam o rascunho em
 // localStorage (permanente). Apaga qualquer rascunho antigo ao abrir a tela.
 try {
@@ -88,8 +89,11 @@ try {
 let estado = carregarEstado(slugAtual);
 
 function carregarEstado(slug) {
-  const base = Object.assign({}, MODELOS.find((m) => m.id === slug).demo);
-  musicaArquivo = "";
+  const modelo = MODELOS.find((m) => m.id === slug); 
+  const base = Object.assign({}, modelo.demo);
+  musicaArquivo = "";  
+      musicaBlobUrl = "";
+  let dataSalva = false;
   try {
     const bruto = window.sessionStorage.getItem("markys_rascunho_" + slug);
     if (bruto) {
@@ -97,9 +101,13 @@ function carregarEstado(slug) {
       CHAVES.forEach((chave) => {
         if (typeof salvo[chave] === "string") base[chave] = salvo[chave];
       });
+      if (typeof salvo.data === "string" && salvo.data) dataSalva = true; 
       if (typeof salvo.musicaArquivo === "string") musicaArquivo = salvo.musicaArquivo;
     }
   } catch (e) { /* sem rascunho legível: usa a demonstração */ }
+  // Só 15 anos tem data fixa de demonstração; nos outros modelos a data 
+  // começa vazia para o cliente escolher (salvo se ele já salvou uma). 
+  if (modelo.category !== "15 anos" && !dataSalva) base.data = "";
   return base;
 }
 
@@ -146,8 +154,10 @@ function montarConfig() {
   if (mapa && !/^https?:\/\//i.test(mapa)) {
     cfg.mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapa);
   }
-  // Música: o arquivo enviado tem prioridade sobre o link.
-  cfg.musica = musicaArquivo || cfg.musica.trim();
+  // Música: o arquivo enviado tem prioridade sobre o link. O arquivo vai 
+  // como URL temporária (blob) para a prévia não estourar a cota do 
+  // sessionStorage; a data URL fica só para o rascunho.
+  cfg.musica = musicaBlobUrl || musicaArquivo || cfg.musica.trim();
   return cfg;
 }
 
@@ -270,6 +280,10 @@ function processarMusica(arquivo) {
   const leitor = new FileReader();
   leitor.onload = () => {
     musicaArquivo = String(leitor.result);
+    try { 
+      if (musicaBlobUrl) URL.revokeObjectURL(musicaBlobUrl); 
+      musicaBlobUrl = URL.createObjectURL(arquivo); 
+    } catch (e) { musicaBlobUrl = ""; }
     atualizarInfoMusica();
     salvarRascunho();
     agendarPrevia();
@@ -374,8 +388,22 @@ CAMPOS_TEXTO.forEach((chave) => {
     agendarPrevia();
   });
 });
+// Link de música: só arquivo de áudio direto toca no convite. 
+function ehAudioDireto(url) { 
+  if (!url) return true; 
+  if (url.indexOf("data:audio/") === 0 || url.indexOf("blob:") === 0) return true; 
+  return /\.(mp3|m4a|aac|ogg|oga|wav|flac)(\?|#|$)/i.test(url); 
+} 
+const MENSAGEM_LINK_MUSICA = "Esse link não é um arquivo de áudio direto (links de YouTube ou Spotify não tocam no convite). Cole o link direto do MP3 ou envie o arquivo de áudio abaixo."; 
+
 $("#f-musica-url").addEventListener("input", (evento) => {
   estado.musica = evento.target.value;
+  const link = evento.target.value.trim(); 
+  if (link && !ehAudioDireto(link)) { 
+    mostrarErro(MENSAGEM_LINK_MUSICA); 
+  } else if (erroEl.textContent === MENSAGEM_LINK_MUSICA) {
+    ocultarErro(); 
+  }
   salvarRascunho();
   agendarPrevia();
 });
@@ -394,7 +422,10 @@ $("#btn-atualizar").addEventListener("click", () => atualizarPrevia(true));
 $("#btn-limpar").addEventListener("click", () => {
   try { window.sessionStorage.removeItem(chaveRascunho()); } catch (e) { /* ignore */ }
   musicaArquivo = "";
+  if (musicaBlobUrl) { try { URL.revokeObjectURL(musicaBlobUrl); } catch (e) { /* ignore */ } } 
+  musicaBlobUrl = ""; 
   estado = Object.assign({}, modeloAtual().demo);
+  if (modeloAtual().category !== "15 anos") estado.data = "";
   $("#f-foto").value = "";
   inputMusicaArquivo.value = "";
   preencherFormulario();
