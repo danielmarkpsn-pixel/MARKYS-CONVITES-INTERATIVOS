@@ -112,7 +112,7 @@
     e("understood").hidden = false;
   }
   e("guide").onclick = () => showArt("Manual do convidado", "", "assets/manual-convidado.webp");
-  e("dress").onclick = () => showArt("Dress Code", c.traje || "Traje a definir.", "assets/dress-code.webp");
+  e("dress").onclick = () => showArt("Trajes", c.traje || "Traje a definir.", "assets/dress-code.webp");
 
   // Música
   const audio = e("music");
