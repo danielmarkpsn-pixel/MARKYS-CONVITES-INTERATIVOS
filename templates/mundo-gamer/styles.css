@@ -76,13 +76,13 @@ body{background:#070d18}main{max-width:620px;margin:auto;box-shadow:0 0 80px #00
 
 /* Correções de referência — capa, modais de arte, retrato */
 .toque-hint{background:linear-gradient(180deg,var(--green),var(--dark));color:var(--ivory);border:1px solid var(--gold);padding:13px 24px;font:600 1.05rem 'Cormorant Garamond',serif;letter-spacing:.05em}
-.modal[data-art="image"]{padding:0}
-.modal[data-art="image"] #modalTitle,.modal[data-art="image"] #modalContent{display:none}
-.modal[data-art="image"] .art-wrap{position:relative;line-height:0}
-.modal[data-art="image"] #guestArt{display:block;width:100%;height:auto;margin:0;border:0;border-radius:13px 13px 0 0;-webkit-mask-image:none;mask-image:none}
-.modal[data-art="image"] #artText{position:absolute;left:13%;right:13%;top:41%;margin:0;text-align:center;font:1.2rem/1.65 'Cormorant Garamond',serif;color:#eafcff;text-shadow:0 1px 8px #000,0 0 18px #39ff6a66;white-space:pre-line}
-.modal[data-art="image"] #understood{display:block;width:min(74%,260px);margin:16px auto;padding:13px 22px;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:10px;font:600 .95rem Montserrat,Arial,sans-serif;letter-spacing:.04em}
-.modal[data-art="image"] .close{z-index:2;background:rgba(0,0,0,.45);border-radius:50%;width:38px;height:38px;line-height:34px;text-align:center}
+.modal-backdrop[data-art="image"] .modal{padding:0}
+.modal-backdrop[data-art="image"] .modal #modalTitle,.modal-backdrop[data-art="image"] .modal #modalContent{display:none}
+.modal-backdrop[data-art="image"] .modal .art-wrap{position:relative;line-height:0}
+.modal-backdrop[data-art="image"] .modal #guestArt{display:block;width:100%;height:auto;margin:0;border:0;border-radius:13px 13px 0 0;-webkit-mask-image:none;mask-image:none}
+.modal-backdrop[data-art="image"] .modal #artText{position:absolute;left:13%;right:13%;top:41%;margin:0;text-align:center;font:1.2rem/1.65 'Cormorant Garamond',serif;color:#eafcff;text-shadow:0 1px 8px #000,0 0 18px #39ff6a66;white-space:pre-line}
+.modal-backdrop[data-art="image"] .modal #understood{display:block;width:min(74%,260px);margin:16px auto;padding:13px 22px;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:10px;font:600 .95rem Montserrat,Arial,sans-serif;letter-spacing:.04em}
+.modal-backdrop[data-art="image"] .modal .close{z-index:2;background:rgba(0,0,0,.45);border-radius:50%;width:38px;height:38px;line-height:34px;text-align:center}
 .royal-portrait{position:relative}
 .final-portrait{position:relative}
 .royal-portrait::before{content:"";position:absolute;left:4%;right:4%;top:10px;height:170px;z-index:3;pointer-events:none;border:2px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 0 22px rgba(229,199,125,.28),inset 0 0 18px rgba(229,199,125,.18)}
