@@ -23,4 +23,13 @@ INSERT OR IGNORE INTO templates (slug, nome, categoria, recursos, video_url, cap
    NULL, 'assets/capas/amor-eterno.webp', 'ativo', 0, 1),
   ('black-and-gold', 'Black & Gold', 'aniversário',
    '["envelope","contagem","rsvp","mapa","presentes","pix","manual","traje","musica","compartilhar"]',
-   NULL, 'assets/capas/black-and-gold.webp', 'ativo', 0, 1);
+   NULL, 'assets/capas/black-and-gold.webp', 'ativo', 0, 1),
+  ('catedral-eterna', 'Catedral Eterna', 'casamento',
+   '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
+   NULL, 'assets/capas/catedral-eterna.webp', 'ativo', 5000, 1),
+  ('rose-chic', 'Rosé Chic', 'aniversário',
+   '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
+   NULL, 'assets/capas/rose-chic.webp', 'ativo', 5000, 1),
+  ('anos-20-dourado', 'Anos 20 Dourado', 'aniversário',
+   '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
+   NULL, 'assets/capas/anos-20-dourado.webp', 'ativo', 5000, 1);
