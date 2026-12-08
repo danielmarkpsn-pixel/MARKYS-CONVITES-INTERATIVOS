@@ -24,7 +24,7 @@ INSERT OR IGNORE INTO templates (slug, nome, categoria, recursos, video_url, cap
   ('black-and-gold', 'Black & Gold', 'aniversário',
    '["envelope","contagem","rsvp","mapa","presentes","pix","manual","traje","musica","compartilhar"]',
    NULL, 'assets/capas/black-and-gold.webp', 'ativo', 0, 1),
-  ('catedral-eterna', 'Catedral Eterna', 'casamento',
+  ('catedral-eterna', 'Catedral do Amor', 'casamento',
    '["envelope","video","contagem","rsvp","mapa","presentes","pix","manual","traje","musica"]',
    NULL, 'assets/capas/catedral-eterna.webp', 'ativo', 5000, 1),
   ('rose-chic', 'Rosé Chic', 'aniversário',
