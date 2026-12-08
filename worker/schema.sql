@@ -54,11 +54,14 @@ CREATE TABLE IF NOT EXISTS acessos_edicao (
 );
 
 CREATE TABLE IF NOT EXISTS convidados (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  convite_id INTEGER NOT NULL REFERENCES convites(id),
-  nome       TEXT NOT NULL,
-  resposta   TEXT NOT NULL CHECK (resposta IN ('sim','nao')),
-  criado_em  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  convite_id    INTEGER NOT NULL REFERENCES convites(id),
+  nome          TEXT NOT NULL,
+  resposta      TEXT NOT NULL CHECK (resposta IN ('sim','nao')),
+  acompanhantes INTEGER NOT NULL DEFAULT 0 CHECK (acompanhantes BETWEEN 0 AND 10),
+  restricao     TEXT NOT NULL DEFAULT '',
+  mensagem      TEXT NOT NULL DEFAULT '',
+  criado_em     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_pedidos_criado_em     ON pedidos(criado_em DESC);
