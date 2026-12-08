@@ -7,7 +7,7 @@
   const formattedDate = c.data
     ? new Date(c.data + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
     : "A definir";
-  set("name", c.nome || "Nome da Debutante");
+  set("name", c.nome || "Nome do aniversariante");
   // Idade do aniversariante (editável na personalização; 15 anos é fixo no HTML)
   (function () {
     var idade = parseInt(c.idade, 10);
