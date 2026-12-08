@@ -82,13 +82,15 @@ async function teste(nome, fn) {
 let conviteCriado = null;
 let tokenAtual = null;
 
-await teste("GET /api/templates lista os 6 templates ativos", async () => {
+await teste("GET /api/templates lista os 15 templates ativos", async () => {
   const r = await chamar("GET", "/api/templates");
   assert.equal(r.status, 200);
-  assert.equal(r.dados.templates.length, 6);
+  assert.equal(r.dados.templates.length, 15);
   const slugs = r.dados.templates.map((t) => t.slug).sort();
-  assert.deepEqual(slugs, ["amor-eterno", "black-and-gold", "floresta-encantada",
-    "jardim-dos-sonhos", "noite-encantada", "princesa-real"]);
+  assert.deepEqual(slugs, ["amor-eterno", "anos-20-dourado", "black-and-gold",
+    "boneca-fashion", "catedral-eterna", "circo-magico", "floresta-encantada",
+    "jardim-dos-sonhos", "kpop-star", "mundo-blox", "mundo-gamer",
+    "noite-encantada", "princesa-real", "rose-chic", "unicornio-magico"]);
   assert.equal(r.dados.templates[0].id, undefined); // sem dados internos
 });
 
@@ -102,7 +104,7 @@ await teste("admin sem token recebe 401", async () => {
 await teste("admin com token lista templates (com status)", async () => {
   const r = await chamar("GET", "/api/admin/templates", { headers: ADMIN });
   assert.equal(r.status, 200);
-  assert.equal(r.dados.templates.length, 6);
+  assert.equal(r.dados.templates.length, 15);
   assert.equal(r.dados.templates[0].status, "ativo");
 });
 
