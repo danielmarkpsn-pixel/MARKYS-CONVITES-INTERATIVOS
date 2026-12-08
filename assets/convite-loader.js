@@ -14,7 +14,8 @@
   "use strict";
 
   var CHAVES = ["nome", "data", "horario", "local", "endereco", "mensagem",
-    "mapa", "pix", "pixValor", "manual", "traje", "musica", "foto", "fotoFinal"];
+    "mapa", "pix", "pixValor", "manual", "traje", "musica", "foto", "fotoFinal",
+    "idade", "iniciais"];
 
   function carregarScript(src, aoCarregar) {
     var s = document.createElement("script");
