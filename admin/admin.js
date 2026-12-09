@@ -144,14 +144,68 @@ async function carregarPedidos() {
   $("#pedidos-vazio").hidden = pedidos.length > 0;
   for (const p of pedidos) {
     const tr = document.createElement("tr");
-    for (const valor of [formatarData(p.criadoEm), p.templateNome, p.emailEntrega,
-      p.situacao, formatarValor(p.valorCentavos)]) {
+    for (const valor of [formatarData(p.criadoEm), p.templateNome, p.nomeCliente || "—",
+      p.telefone || "—", p.emailEntrega, p.situacao, formatarValor(p.valorCentavos)]) {
       const td = document.createElement("td");
       td.textContent = valor;
       tr.append(td);
     }
     corpo.append(tr);
+    // Dados do convite salvos no pedido (só texto) + pagamento Asaas:
+    // expansível por pedido.
+    const temDados = p.dados && typeof p.dados === "object" && Object.keys(p.dados).length > 0;
+    const temPagamento = p.pagamento && typeof p.pagamento === "object";
+    if (temDados || temPagamento) {
+      const trDetalhes = document.createElement("tr");
+      const tdDetalhes = document.createElement("td");
+      tdDetalhes.colSpan = 7;
+      const detalhes = document.createElement("details");
+      const resumo = document.createElement("summary");
+      resumo.textContent = "Ver dados do convite";
+      detalhes.append(resumo);
+      const lista = document.createElement("dl");
+      if (temPagamento) {
+        const dt = document.createElement("dt");
+        dt.textContent = "Pagamento Asaas";
+        const dd = document.createElement("dd");
+        dd.textContent = (p.pagamento.estado || "—") +
+          (p.pagamento.referenciaExterna ? " · " + p.pagamento.referenciaExterna : "");
+        lista.append(dt, dd);
+      }
+      for (const [rotulo, valor] of linhasDadosPedido(p.dados || {})) {
+        const dt = document.createElement("dt");
+        dt.textContent = rotulo;
+        const dd = document.createElement("dd");
+        dd.textContent = valor;
+        lista.append(dt, dd);
+      }
+      detalhes.append(lista);
+      tdDetalhes.append(detalhes);
+      trDetalhes.append(tdDetalhes);
+      corpo.append(trDetalhes);
+    }
   }
+}
+
+const ROTULOS_DADOS_PEDIDO = [
+  ["nome", "Nome"], ["idade", "Idade"], ["iniciais", "Iniciais do casal"],
+  ["data", "Data"], ["horario", "Horário"], ["local", "Local"],
+  ["endereco", "Endereço"], ["mensagem", "Mensagem"], ["mapa", "Mapa"],
+  ["traje", "Trajes"], ["manual", "Manual"], ["pix", "Chave Pix"],
+  ["pixValor", "Valor sugerido"],
+];
+function formatarDataCurta(iso) {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return partes ? partes[3] + "/" + partes[2] + "/" + partes[1] : iso;
+}
+function linhasDadosPedido(dados) {
+  const linhas = [];
+  for (const [chave, rotulo] of ROTULOS_DADOS_PEDIDO) {
+    const valor = dados[chave];
+    if (typeof valor !== "string" || valor === "") continue;
+    linhas.push([rotulo, chave === "data" ? formatarDataCurta(valor) : valor]);
+  }
+  return linhas;
 }
 
 // ---------------- convites ----------------

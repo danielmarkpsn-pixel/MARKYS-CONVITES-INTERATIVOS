@@ -39,7 +39,11 @@ sqlite.exec(readFileSync(join(aqui, "..", "schema.sql"), "utf8"));
 sqlite.exec(readFileSync(join(aqui, "..", "seed.sql"), "utf8"));
 
 const { default: worker } = await import("../src/index.js");
-const env = { DB: new BancoD1(sqlite), ADMIN_TOKEN: "teste", MIDIA: {
+const env = { DB: new BancoD1(sqlite), ADMIN_TOKEN: "teste",
+  ASAAS_API_KEY: "teste",
+  ASAAS_API_BASE_URL: "https://api-sandbox.asaas.com/v3",
+  ASAAS_WEBHOOK_TOKEN: "token-webhook-teste-0123456789abcdef",
+  MIDIA: {
   _arquivos: new Map(),
   async put(chave, bytes, opcoes) { this._arquivos.set(chave, { bytes, contentType: (opcoes && opcoes.httpMetadata && opcoes.httpMetadata.contentType) || "" }); },
   async get(chave) {
@@ -247,6 +251,33 @@ await teste("admin lista pedidos e convites", async () => {
   assert.equal(c.dados.convites[0].totalRsvps, 1);
 });
 
+await teste("pedido salva nome, telefone e dados do convite (foto/música fora)", async () => {
+  const r = await chamar("POST", "/api/pedidos", {
+    body: { templateSlug: "princesa-real", email: "cliente2@exemplo.com",
+      nome: "Ana Souza", telefone: "92999998888",
+      dados: { nome: "Sofia", data: "2027-08-14", horario: "19:00", local: "Salão Real",
+        foto: "data:image/webp;base64,AAAA", musica: "blob:http://x/123" } },
+  });
+  assert.equal(r.status, 201);
+  const p = await chamar("GET", "/api/admin/pedidos", { headers: ADMIN });
+  const pedido = p.dados.pedidos.find((x) => x.emailEntrega === "cliente2@exemplo.com");
+  assert.equal(pedido.nomeCliente, "Ana Souza");
+  assert.equal(pedido.telefone, "92999998888");
+  assert.equal(pedido.dados.nome, "Sofia");
+  assert.equal(pedido.dados.data, "2027-08-14");
+  assert.equal(pedido.dados.local, "Salão Real");
+  assert.equal(pedido.dados.foto, undefined);
+  assert.equal(pedido.dados.musica, undefined);
+});
+
+await teste("pedido rejeita dados com campo não permitido", async () => {
+  const r = await chamar("POST", "/api/pedidos", {
+    body: { templateSlug: "princesa-real", email: "cliente3@exemplo.com",
+      dados: { nome: "Sofia", campoSecreto: "x" } },
+  });
+  assert.equal(r.status, 400);
+});
+
 await teste("RSVP com campos ricos grava acompanhantes, restrição e mensagem", async () => {
   const r = await chamar("POST", `/api/convites/${conviteCriado.slugPublico}/rsvp`, {
     body: { nome: "Convidada Rica", resposta: "sim", acompanhantes: 2, restricao: "vegetariana, sem glúten", mensagem: "Mal posso esperar!" },
@@ -336,6 +367,231 @@ await teste("presentes: fluxo de gestão (criar, listar, editar, foto, excluir)"
 
   const tokenRuim = await chamar("GET", "/api/gestao/token-invalido-1234567890/presentes");
   assert.equal(tokenRuim.status, 404);
+});
+
+
+// ---------- Asaas (Etapa 4): stub do fetch + testes ----------
+// O Worker chama o fetch global em tempo de execução; o stub responde
+// conforme a URL e registra as chamadas para afirmar o que foi (ou não)
+// chamado. Nenhuma chamada real ao Asaas é feita.
+// Desvio do brief: o POST /v3/payments devolve um id distinto por
+// chamada ("pay_teste_1", "pay_teste_2", ...) em vez de sempre o mesmo
+// "pay_teste" — sem isso, dois pedidos teriam a mesma referencia_externa
+// e o teste do webhook não saberia qual pedido foi confirmado.
+const chamadasAsaas = [];
+let contadorPagamentosAsaas = 0;
+let forcarErroPagamentoAsaas = false;
+const EMAIL_CLIENTE_EXISTENTE = "cliente-existente@exemplo.com";
+
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url);
+  const metodo = (init.method || "GET").toUpperCase();
+  const caminho = u.pathname + u.search;
+  let corpo;
+  try { corpo = init.body ? JSON.parse(init.body) : undefined; } catch { corpo = undefined; }
+  chamadasAsaas.push({ metodo, caminho, corpo });
+  const responder = (status, dados) => new Response(JSON.stringify(dados), {
+    status, headers: { "Content-Type": "application/json" },
+  });
+  if (u.pathname === "/v3/customers" && metodo === "GET") {
+    if (u.searchParams.get("email") === EMAIL_CLIENTE_EXISTENTE) {
+      return responder(200, { data: [{ id: "cus_existente" }] });
+    }
+    return responder(200, { data: [] });
+  }
+  if (u.pathname === "/v3/customers" && metodo === "POST") {
+    return responder(200, { id: "cus_novo" });
+  }
+  if (u.pathname === "/v3/payments" && metodo === "POST") {
+    if (forcarErroPagamentoAsaas) {
+      forcarErroPagamentoAsaas = false;
+      return responder(401, { errors: [{ code: "invalid_api_key", description: "chave inválida" }] });
+    }
+    contadorPagamentosAsaas++;
+    return responder(201, { id: "pay_teste_" + contadorPagamentosAsaas });
+  }
+  if (/^\/v3\/payments\/[^/]+\/pixQrCode$/.test(u.pathname) && metodo === "GET") {
+    return responder(200, {
+      encodedImage: "iVBOR...",
+      payload: "00020126...",
+      expirationDate: "2026-12-10T00:00:00Z",
+    });
+  }
+  return responder(404, { errors: [{ code: "not_found" }] });
+};
+
+function contarChamadasAsaas(metodo, caminhoExato) {
+  return chamadasAsaas.filter((c) => c.metodo === metodo && c.caminho === caminhoExato).length;
+}
+
+async function criarPedidoTeste(email) {
+  const r = await chamar("POST", "/api/pedidos", {
+    body: { templateSlug: "princesa-real", email, nome: "Cliente Teste", telefone: "92999991111" },
+  });
+  assert.equal(r.status, 201, "criar pedido para " + email);
+  assert.equal(r.dados.valorCentavos, 4990);
+  return r.dados.id;
+}
+
+function pagamentoNoBanco(pedidoId) {
+  return sqlite.prepare("SELECT * FROM pagamentos WHERE pedido_id = ? ORDER BY id DESC LIMIT 1").get(pedidoId);
+}
+
+const WEBHOOK_TOKEN = "token-webhook-teste-0123456789abcdef";
+let pedidoNovo = null;       // cliente novo (teste a)
+let pedidoExistente = null;  // cliente existente (teste b)
+
+await teste("asaas: cobrança com cliente novo cria customer, payment e grava pagamentos", async () => {
+  pedidoNovo = await criarPedidoTeste("cliente-novo@exemplo.com");
+  const antesCustomers = contarChamadasAsaas("POST", "/v3/customers");
+  const antesPayments = contarChamadasAsaas("POST", "/v3/payments");
+  const r = await chamar("POST", `/api/pedidos/${pedidoNovo}/cobranca`, { body: { cpf: "12345678909" } });
+  assert.equal(r.status, 200);
+  assert.equal(r.dados.paymentId, "pay_teste_1");
+  assert.ok(r.dados.qrCodeImagem.startsWith("data:image/png;base64,iVBOR"));
+  assert.equal(r.dados.qrCodePayload, "00020126...");
+  assert.equal(r.dados.expiracao, "2026-12-10T00:00:00Z");
+  assert.equal(r.dados.valorCentavos, 4990);
+  assert.equal(contarChamadasAsaas("POST", "/v3/customers"), antesCustomers + 1);
+  assert.equal(contarChamadasAsaas("POST", "/v3/payments"), antesPayments + 1);
+  const chamadaPayment = chamadasAsaas.find((c) => c.metodo === "POST" && c.caminho === "/v3/payments");
+  assert.equal(chamadaPayment.corpo.customer, "cus_novo");
+  assert.equal(chamadaPayment.corpo.billingType, "PIX");
+  assert.equal(chamadaPayment.corpo.value, 49.9);
+  assert.equal(chamadaPayment.corpo.externalReference, pedidoNovo);
+  const pg = pagamentoNoBanco(pedidoNovo);
+  assert.ok(pg);
+  assert.equal(pg.provedor, "asaas");
+  assert.equal(pg.referencia_externa, "pay_teste_1");
+  assert.equal(pg.estado, "pendente");
+});
+
+await teste("asaas: cobrança com cliente existente não cria customer e dispensa CPF", async () => {
+  pedidoExistente = await criarPedidoTeste(EMAIL_CLIENTE_EXISTENTE);
+  const antesCustomers = contarChamadasAsaas("POST", "/v3/customers");
+  const antesPayments = contarChamadasAsaas("POST", "/v3/payments");
+  const r = await chamar("POST", `/api/pedidos/${pedidoExistente}/cobranca`, { body: {} });
+  assert.equal(r.status, 200);
+  assert.equal(r.dados.paymentId, "pay_teste_2");
+  assert.equal(contarChamadasAsaas("POST", "/v3/customers"), antesCustomers);
+  assert.equal(contarChamadasAsaas("POST", "/v3/payments"), antesPayments + 1);
+  const chamadaPayment = chamadasAsaas.filter((c) => c.metodo === "POST" && c.caminho === "/v3/payments").at(-1);
+  assert.equal(chamadaPayment.corpo.customer, "cus_existente");
+});
+
+await teste("asaas: segunda cobrança do mesmo pedido reutiliza o payment (sem novo POST /v3/payments)", async () => {
+  const antesCustomers = contarChamadasAsaas("POST", "/v3/customers");
+  const antesPayments = contarChamadasAsaas("POST", "/v3/payments");
+  const antesQr = contarChamadasAsaas("GET", "/v3/payments/pay_teste_1/pixQrCode");
+  const r = await chamar("POST", `/api/pedidos/${pedidoNovo}/cobranca`, { body: {} });
+  assert.equal(r.status, 200);
+  assert.equal(r.dados.paymentId, "pay_teste_1");
+  assert.equal(r.dados.qrCodePayload, "00020126...");
+  assert.equal(contarChamadasAsaas("POST", "/v3/customers"), antesCustomers);
+  assert.equal(contarChamadasAsaas("POST", "/v3/payments"), antesPayments);
+  assert.equal(contarChamadasAsaas("GET", "/v3/payments/pay_teste_1/pixQrCode"), antesQr + 1);
+});
+
+await teste("asaas: webhook PAYMENT_RECEIVED com token certo confirma o pedido", async () => {
+  const r = await chamar("POST", "/api/webhooks/asaas", {
+    headers: { "asaas-access-token": WEBHOOK_TOKEN },
+    body: { event: "PAYMENT_RECEIVED", payment: { id: "pay_teste_1" } },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.dados.ok, true);
+  const pedido = await chamar("GET", `/api/pedidos/${pedidoNovo}`);
+  assert.equal(pedido.status, 200);
+  assert.equal(pedido.dados.situacao, "pago");
+  assert.equal(pagamentoNoBanco(pedidoNovo).estado, "confirmado");
+  const admin = await chamar("GET", "/api/admin/pedidos", { headers: ADMIN });
+  const linha = admin.dados.pedidos.find((p) => p.id === pedidoNovo);
+  assert.deepEqual(linha.pagamento, { estado: "confirmado", referenciaExterna: "pay_teste_1" });
+});
+
+await teste("asaas: webhook com token errado recebe 401 e nada muda", async () => {
+  const r = await chamar("POST", "/api/webhooks/asaas", {
+    headers: { "asaas-access-token": "token-errado" },
+    body: { event: "PAYMENT_RECEIVED", payment: { id: "pay_teste_2" } },
+  });
+  assert.equal(r.status, 401);
+  const pedido = await chamar("GET", `/api/pedidos/${pedidoExistente}`);
+  assert.equal(pedido.dados.situacao, "aguardando_pagamento");
+  assert.equal(pagamentoNoBanco(pedidoExistente).estado, "pendente");
+});
+
+await teste("asaas: evento repetido é idempotente (PAYMENT_RECEIVED e PAYMENT_CONFIRMED)", async () => {
+  const antes = pagamentoNoBanco(pedidoNovo);
+  const r1 = await chamar("POST", "/api/webhooks/asaas", {
+    headers: { "asaas-access-token": WEBHOOK_TOKEN },
+    body: { event: "PAYMENT_RECEIVED", payment: { id: "pay_teste_1" } },
+  });
+  assert.equal(r1.status, 200);
+  const r2 = await chamar("POST", "/api/webhooks/asaas", {
+    headers: { "asaas-access-token": WEBHOOK_TOKEN },
+    body: { event: "PAYMENT_CONFIRMED", payment: { id: "pay_teste_1" } },
+  });
+  assert.equal(r2.status, 200);
+  const pedido = await chamar("GET", `/api/pedidos/${pedidoNovo}`);
+  assert.equal(pedido.dados.situacao, "pago");
+  const depois = pagamentoNoBanco(pedidoNovo);
+  assert.equal(depois.estado, "confirmado");
+  assert.equal(depois.evento_recebido_em, antes.evento_recebido_em);
+});
+
+await teste("asaas: PAYMENT_CONFIRMED sozinho não confirma o pedido", async () => {
+  const r = await chamar("POST", "/api/webhooks/asaas", {
+    headers: { "asaas-access-token": WEBHOOK_TOKEN },
+    body: { event: "PAYMENT_CONFIRMED", payment: { id: "pay_teste_2" } },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.dados.ok, true);
+  const pedido = await chamar("GET", `/api/pedidos/${pedidoExistente}`);
+  assert.equal(pedido.dados.situacao, "aguardando_pagamento");
+  assert.equal(pagamentoNoBanco(pedidoExistente).estado, "pendente");
+});
+
+await teste("asaas: cobrança de pedido inexistente retorna 404", async () => {
+  const r = await chamar("POST", "/api/pedidos/pedido-que-nao-existe/cobranca", { body: { cpf: "12345678909" } });
+  assert.equal(r.status, 404);
+});
+
+await teste("asaas: cobrança de pedido já pago retorna 409", async () => {
+  const antesPayments = contarChamadasAsaas("POST", "/v3/payments");
+  const r = await chamar("POST", `/api/pedidos/${pedidoNovo}/cobranca`, { body: { cpf: "12345678909" } });
+  assert.equal(r.status, 409);
+  assert.equal(contarChamadasAsaas("POST", "/v3/payments"), antesPayments);
+});
+
+await teste("asaas: GET /api/pedidos/:id devolve só situacao e valorCentavos", async () => {
+  const r = await chamar("GET", `/api/pedidos/${pedidoExistente}`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(Object.keys(r.dados).sort(), ["situacao", "valorCentavos"]);
+  assert.equal(r.dados.situacao, "aguardando_pagamento");
+  assert.equal(r.dados.valorCentavos, 4990);
+  const r404 = await chamar("GET", "/api/pedidos/pedido-que-nao-existe");
+  assert.equal(r404.status, 404);
+});
+
+await teste("asaas: cobrança sem CPF quando o cliente não existe retorna 400", async () => {
+  const pedidoId = await criarPedidoTeste("sem-cpf@exemplo.com");
+  const antesPayments = contarChamadasAsaas("POST", "/v3/payments");
+  const r = await chamar("POST", `/api/pedidos/${pedidoId}/cobranca`, { body: {} });
+  assert.equal(r.status, 400);
+  assert.match(r.dados.erro, /CPF/);
+  assert.equal(contarChamadasAsaas("POST", "/v3/payments"), antesPayments);
+  assert.equal(pagamentoNoBanco(pedidoId), undefined);
+  const r2 = await chamar("POST", `/api/pedidos/${pedidoId}/cobranca`, { body: { cpf: "123" } });
+  assert.equal(r2.status, 400);
+  assert.match(r2.dados.erro, /CPF/);
+});
+
+await teste("asaas: erro da Asaas (401 em POST /v3/payments) vira 502 genérico sem gravar pagamento", async () => {
+  const pedidoId = await criarPedidoTeste("erro-asaas@exemplo.com");
+  forcarErroPagamentoAsaas = true;
+  const r = await chamar("POST", `/api/pedidos/${pedidoId}/cobranca`, { body: { cpf: "12345678909" } });
+  assert.equal(r.status, 502);
+  assert.equal(r.dados.erro, "Não foi possível gerar a cobrança Pix. Tente novamente.");
+  assert.equal(pagamentoNoBanco(pedidoId), undefined);
 });
 
 await teste("rota desconhecida retorna 404 JSON", async () => {

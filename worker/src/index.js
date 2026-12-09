@@ -1,4 +1,4 @@
-// MARKYS Convites Interativos — API (Etapa 3)
+// MARKYS Convites Interativos — API (Etapas 3 e 4)
 // Cloudflare Worker sem dependências. Ver ../README.md.
 //
 // Segurança (regras do docs/PLANO.md):
@@ -7,6 +7,9 @@
 // - Nenhum HTML/JS arbitrário é aceito: dados do convite passam por
 //   validação de chaves, tipos, tamanhos e formato de URL.
 // - Erros retornam JSON genérico, sem stack.
+// - Pagamento nunca é confirmado pelo navegador (regra 1): a cobrança
+//   Pix é criada via Asaas e a confirmação chega pelo webhook
+//   POST /api/webhooks/asaas (ver seção Asaas abaixo).
 // - CORS: nesta etapa todas as origens são liberadas (a API pública é
 //   somente leitura + RSVP; as rotas sensíveis exigem token). Revisar
 //   para uma lista de origens quando o domínio final estiver definido.
@@ -221,6 +224,76 @@ function rateLimitRsvp(request, slugPublico) {
   return true;
 }
 
+// ------------------------- Asaas (checkout Pix — Etapa 4) -------------------------
+// Config por env (nada hardcoded; ver worker/README.md):
+// - ASAAS_API_KEY: chave da API Asaas (secret).
+// - ASAAS_API_BASE_URL: base da API; default é o sandbox
+//   https://api-sandbox.asaas.com/v3 (produção: https://api.asaas.com/v3).
+// - ASAAS_WEBHOOK_TOKEN: token configurado no webhook Asaas (não é a
+//   API key); validado no header asaas-access-token.
+// A API Asaas autentica com o header `access_token` (chave crua, sem
+// Bearer) e exige `User-Agent: MARKYS-Convites/1.0` em contas novas.
+// Erros da Asaas nunca vazam detalhe para o cliente: o helper lança
+// erro marcado e quem chama responde 502 genérico em pt-BR.
+
+const ASAAS_API_BASE_PADRAO = "https://api-sandbox.asaas.com/v3";
+const ASAAS_USER_AGENT = "MARKYS-Convites/1.0";
+const ERRO_COBRANCA = "Não foi possível gerar a cobrança Pix. Tente novamente.";
+
+function erroAsaas(statusHttp) {
+  const erroObj = new Error("Asaas");
+  erroObj.asaas = true;
+  erroObj.statusHttp = statusHttp;
+  return erroObj;
+}
+
+async function asaas(env, caminho, { method = "GET", body = undefined } = {}) {
+  const base = (env.ASAAS_API_BASE_URL || ASAAS_API_BASE_PADRAO).replace(/\/+$/, "");
+  const resposta = await fetch(base + caminho, {
+    method,
+    headers: {
+      access_token: env.ASAAS_API_KEY,
+      "User-Agent": ASAAS_USER_AGENT,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let dados = null;
+  try { dados = await resposta.json(); } catch { /* corpo não-JSON */ }
+  if (!resposta.ok) {
+    // Loga só o código HTTP, nunca o corpo do erro da Asaas.
+    if (typeof console !== "undefined") console.log("Asaas HTTP " + resposta.status);
+    throw erroAsaas(resposta.status);
+  }
+  return dados;
+}
+
+function soDigitos(valor) {
+  return (valor || "").replace(/\D/g, "");
+}
+
+// Telefone do pedido vira mobilePhone Asaas: só dígitos, DDD+número
+// (10 ou 11 dígitos). Remove o 55 inicial quando vier com ele.
+function normalizarTelefone(telefone) {
+  let digitos = soDigitos(telefone);
+  if (digitos.length > 11 && digitos.startsWith("55")) digitos = digitos.slice(2);
+  return /^\d{10,11}$/.test(digitos) ? digitos : "";
+}
+
+// Corpo da cobrança: {cpf} é opcional no JSON (sem corpo = {}), mas
+// o CPF é obrigatório para criar o cliente Asaas quando ele ainda não
+// existe. Se vier, tem que ser exatamente 11 dígitos.
+async function lerJsonOpcional(request) {
+  const tipo = (request.headers.get("Content-Type") || "").toLowerCase();
+  if (!tipo.includes("application/json")) {
+    const texto = await request.text();
+    if (texto.trim() === "") return { valor: {} };
+    return { falha: erro(415, "Content-Type deve ser application/json.") };
+  }
+  return lerJson(request);
+}
+
 // ------------------------- rotas públicas -------------------------
 
 async function listarTemplates(env) {
@@ -283,19 +356,183 @@ async function criarPedido(request, env) {
   const template = await env.DB.prepare(
     "SELECT * FROM templates WHERE slug = ? AND status = 'ativo'"
   ).bind(templateSlug).first();
-  if (!template) return erro(404, "Template não encontrado ou inativo.");
+    if (!template) return erro(404, "Template não encontrado ou inativo.")
+  // Nome/telefone do comprador e os dados do convite ficam salvos no
+  // pedido (só texto; foto/música não entram). Tudo opcional para
+  // compatibilidade com corpos antigos (só e-mail + template).
+  const nomeCliente = limparTexto(valor.nome, 120) ?? "";
+  const telefone = limparTexto(valor.telefone, 20) ?? "";
+  let dadosJson = "";
+  if (valor.dados !== undefined && valor.dados !== null) {
+    if (typeof valor.dados !== "object" || Array.isArray(valor.dados)) {
+      return erro(400, "Dados do convite inválidos.");
+    }
+    const entrada = { ...valor.dados };
+    delete entrada.foto; delete entrada.fotoFinal; delete entrada.musica;
+    const validado = validarDadosConvite(entrada, { parcial: true });
+    if (validado.mensagem) return erro(400, validado.mensagem);
+    dadosJson = JSON.stringify(validado.dados);
+  }
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    `INSERT INTO pedidos (id, template_id, email_entrega, situacao, valor_centavos)
-     VALUES (?, ?, ?, 'aguardando_pagamento', ?)`
-  ).bind(id, template.id, email, template.preco_centavos).run();
-  // Etapa 4 ligará aqui a cobrança (Asaas) e o webhook de confirmação.
+    `INSERT INTO pedidos (id, template_id, email_entrega, situacao, valor_centavos, nome_cliente, telefone, dados)
+     VALUES (?, ?, ?, 'aguardando_pagamento', ?, ?, ?, ?)`
+  ).bind(id, template.id, email, template.preco_centavos, nomeCliente, telefone, dadosJson).run();
+  // A cobrança Pix (Asaas) e a confirmação por webhook ficam nas rotas
+// POST /api/pedidos/:id/cobranca e POST /api/webhooks/asaas.
   return json({
     id,
     template: template.slug,
     situacao: "aguardando_pagamento",
     valorCentavos: template.preco_centavos,
   }, 201);
+}
+
+// GET /api/pedidos/:id — público, só situação e valor (nada de dados
+// do cliente ou do convite).
+async function obterPedido(env, pedidoId) {
+  const pedido = await env.DB.prepare(
+    "SELECT situacao, valor_centavos FROM pedidos WHERE id = ?"
+  ).bind(pedidoId).first();
+  if (!pedido) return erro(404, "Pedido não encontrado.");
+  return json({ situacao: pedido.situacao, valorCentavos: pedido.valor_centavos });
+}
+
+// POST /api/pedidos/:id/cobranca — gera (ou reutiliza) a cobrança Pix
+// do pedido e devolve o QR Code. Corpo opcional: {cpf} (11 dígitos).
+async function criarCobranca(request, env, pedidoId) {
+  const pedido = await env.DB.prepare(
+    `SELECT p.*, t.nome AS template_nome
+       FROM pedidos p JOIN templates t ON t.id = p.template_id
+      WHERE p.id = ?`
+  ).bind(pedidoId).first();
+  if (!pedido) return erro(404, "Pedido não encontrado.");
+  if (pedido.situacao !== "aguardando_pagamento") {
+    return erro(409, "Pedido não está aguardando pagamento.");
+  }
+  const { valor, falha } = await lerJsonOpcional(request);
+  if (falha) return falha;
+  let cpf = null;
+  if (valor.cpf !== undefined && valor.cpf !== null && valor.cpf !== "") {
+    if (typeof valor.cpf !== "string" || !/^\d{11}$/.test(valor.cpf.trim())) {
+      return erro(400, "CPF inválido (deve ter 11 dígitos).");
+    }
+    cpf = valor.cpf.trim();
+  }
+  if (!env.ASAAS_API_KEY) return erro(502, ERRO_COBRANCA);
+
+  const montarResposta = (paymentId, qr) => json({
+    paymentId,
+    qrCodeImagem: "data:image/png;base64," + qr.encodedImage,
+    qrCodePayload: qr.payload,
+    expiracao: qr.expirationDate,
+    valorCentavos: pedido.valor_centavos,
+  });
+
+  try {
+    // Cobrança pendente já existente: reutiliza o payment id e busca
+    // o QR de novo, sem criar outra cobrança no Asaas.
+    const existente = await env.DB.prepare(
+      `SELECT referencia_externa FROM pagamentos
+        WHERE pedido_id = ? AND provedor = 'asaas' AND estado = 'pendente'
+          AND referencia_externa IS NOT NULL
+        ORDER BY id DESC LIMIT 1`
+    ).bind(pedidoId).first();
+    if (existente) {
+      const qr = await asaas(env, `/payments/${existente.referencia_externa}/pixQrCode`);
+      return montarResposta(existente.referencia_externa, qr);
+    }
+
+    // Cliente Asaas: busca por e-mail; se não existir, cria (o CPF é
+    // obrigatório aqui — sem ele não dá para criar o cliente).
+    const busca = await asaas(env, "/customers?email=" + encodeURIComponent(pedido.email_entrega));
+    const lista = busca && Array.isArray(busca.data) ? busca.data : [];
+    let cliente = lista[0] || null;
+    if (!cliente) {
+      if (!cpf) return erro(400, "CPF é obrigatório para gerar a cobrança Pix.");
+      const telefone = normalizarTelefone(pedido.telefone);
+      cliente = await asaas(env, "/customers", { method: "POST", body: {
+        name: pedido.nome_cliente || pedido.email_entrega,
+        cpfCnpj: cpf,
+        email: pedido.email_entrega,
+        ...(telefone ? { mobilePhone: telefone } : {}),
+      } });
+    }
+
+    // Pagamento Pix: valor em reais (float), vencimento amanhã (UTC),
+    // referência externa = id do pedido.
+    const amanha = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const pagamento = await asaas(env, "/payments", { method: "POST", body: {
+      customer: cliente.id,
+      billingType: "PIX",
+      value: pedido.valor_centavos / 100,
+      dueDate: amanha,
+      description: ("Convite interativo — " + pedido.template_nome).slice(0, 500),
+      externalReference: pedido.id,
+    } });
+
+    // Grava a cobrança ANTES de buscar o QR: se o QR falhar, a próxima
+    // tentativa reutiliza este payment id em vez de duplicar a cobrança.
+    await env.DB.prepare(
+      `INSERT INTO pagamentos (pedido_id, provedor, referencia_externa, estado)
+       VALUES (?, 'asaas', ?, 'pendente')`
+    ).bind(pedidoId, pagamento.id).run();
+
+    const qr = await asaas(env, `/payments/${pagamento.id}/pixQrCode`);
+    return montarResposta(pagamento.id, qr);
+  } catch (e) {
+    if (e && e.asaas) return erro(502, ERRO_COBRANCA);
+    throw e;
+  }
+}
+
+// POST /api/webhooks/asaas — confirmação de pagamento do Asaas.
+// O Asaas entrega at-least-once: evento repetido não muda nada.
+async function webhookAsaas(request, env) {
+  // Token primeiro: não processa corpo sem autenticar.
+  const token = request.headers.get("asaas-access-token") || "";
+  if (!env.ASAAS_WEBHOOK_TOKEN || !comparacaoConstante(token, env.ASAAS_WEBHOOK_TOKEN)) {
+    return erro(401, "Não autorizado.");
+  }
+  let corpo;
+  try {
+    corpo = await request.json();
+  } catch {
+    return erro(400, "JSON inválido.");
+  }
+  if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) {
+    return erro(400, "Corpo deve ser um objeto JSON.");
+  }
+  const evento = corpo.event;
+  // Só PAYMENT_RECEIVED confirma o pedido. PAYMENT_CONFIRMED não vale
+  // como gatilho: em conta de pessoa física ele pode ser temporário
+  // (bloqueio cautelar de até 72h) e depois virar estorno — a
+  // recomendação da documentação do Asaas é confirmar pelo RECEIVED.
+  if (evento !== "PAYMENT_RECEIVED") {
+    return json({ ok: true });
+  }
+  const paymentId = corpo.payment && corpo.payment.id;
+  if (!paymentId) return json({ ok: true });
+  const pagamento = await env.DB.prepare(
+    `SELECT id, pedido_id FROM pagamentos
+      WHERE provedor = 'asaas' AND referencia_externa = ?
+      ORDER BY id DESC LIMIT 1`
+  ).bind(paymentId).first();
+  if (!pagamento) return json({ ok: true });
+  const pedido = await env.DB.prepare(
+    "SELECT id, situacao FROM pedidos WHERE id = ?"
+  ).bind(pagamento.pedido_id).first();
+  // Idempotência: se o pedido já saiu de aguardando_pagamento (ex.:
+  // webhook repetido), não muda nada.
+  if (!pedido || pedido.situacao !== "aguardando_pagamento") return json({ ok: true });
+  const agora = new Date().toISOString();
+  await env.DB.prepare(
+    "UPDATE pagamentos SET estado = 'confirmado', evento_recebido_em = ? WHERE id = ?"
+  ).bind(agora, pagamento.id).run();
+  await env.DB.prepare(
+    "UPDATE pedidos SET situacao = 'pago', confirmado_em = ? WHERE id = ?"
+  ).bind(agora, pedido.id).run();
+  return json({ ok: true });
 }
 
 // ------------------------- gestão (link privado) -------------------------
@@ -565,17 +802,32 @@ async function adminListarPedidos(env) {
        FROM pedidos p JOIN templates t ON t.id = p.template_id
       ORDER BY p.criado_em DESC LIMIT 100`
   ).all();
+  // Pagamento mais recente de cada pedido (ou null quando não há).
+  const { results: pagamentos } = await env.DB.prepare(
+    "SELECT pedido_id, estado, referencia_externa FROM pagamentos ORDER BY id DESC"
+  ).all();
+  const ultimoPagamento = new Map();
+  for (const pg of pagamentos) {
+    if (!ultimoPagamento.has(pg.pedido_id)) ultimoPagamento.set(pg.pedido_id, pg);
+  }
   return json({
-    pedidos: results.map((p) => ({
-      id: p.id,
-      template: p.template_slug,
-      templateNome: p.template_nome,
-      emailEntrega: p.email_entrega,
-      situacao: p.situacao,
-      valorCentavos: p.valor_centavos,
-      criadoEm: p.criado_em,
-      confirmadoEm: p.confirmado_em,
-    })),
+    pedidos: results.map((p) => {
+      const pg = ultimoPagamento.get(p.id);
+      return {
+        id: p.id,
+        template: p.template_slug,
+        templateNome: p.template_nome,
+        emailEntrega: p.email_entrega,
+        nomeCliente: p.nome_cliente || "",
+        telefone: p.telefone || "",
+        dados: parseJsonSeguro(p.dados || "", null),
+        situacao: p.situacao,
+        valorCentavos: p.valor_centavos,
+        criadoEm: p.criado_em,
+        confirmadoEm: p.confirmado_em,
+        pagamento: pg ? { estado: pg.estado, referenciaExterna: pg.referencia_externa } : null,
+      };
+    }),
   });
 }
 
@@ -629,7 +881,7 @@ async function adminCriarConvite(request, env) {
   const template = await env.DB.prepare(
     "SELECT * FROM templates WHERE slug = ? AND status = 'ativo'"
   ).bind(templateSlug).first();
-  if (!template) return erro(404, "Template não encontrado ou inativo.");
+    if (!template) return erro(404, "Template não encontrado ou inativo.")
   let dados = {};
   if (valor.dados !== undefined) {
     const v = validarDadosConvite(valor.dados);
@@ -708,6 +960,15 @@ export default {
       }
       if (metodo === "POST" && partes.length === 2 && partes[1] === "pedidos") {
         return await criarPedido(request, env);
+      }
+      if (metodo === "GET" && partes.length === 3 && partes[1] === "pedidos") {
+        return await obterPedido(env, partes[2]);
+      }
+      if (metodo === "POST" && partes.length === 4 && partes[1] === "pedidos" && partes[3] === "cobranca") {
+        return await criarCobranca(request, env, partes[2]);
+      }
+      if (metodo === "POST" && partes.length === 3 && partes[1] === "webhooks" && partes[2] === "asaas") {
+        return await webhookAsaas(request, env);
       }
 
       // Gestão por token (link privado do comprador)

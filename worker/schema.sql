@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS pedidos (
   email_entrega  TEXT NOT NULL,
   situacao       TEXT NOT NULL DEFAULT 'aguardando_pagamento',
   valor_centavos INTEGER NOT NULL DEFAULT 0,
+  nome_cliente   TEXT NOT NULL DEFAULT '',
+  telefone       TEXT NOT NULL DEFAULT '',
+  dados          TEXT NOT NULL DEFAULT '',
   criado_em      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   confirmado_em  TEXT
 );
