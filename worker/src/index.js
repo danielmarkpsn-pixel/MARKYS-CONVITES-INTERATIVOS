@@ -882,22 +882,6 @@ async function adminCriarConvite(request, env) {
     "SELECT * FROM templates WHERE slug = ? AND status = 'ativo'"
   ).bind(templateSlug).first();
     if (!template) return erro(404, "Template não encontrado ou inativo.")
-  // Nome/telefone do comprador e os dados do convite ficam salvos no
-  // pedido (só texto; foto/música não entram). Tudo opcional para
-  // compatibilidade com corpos antigos (só e-mail + template).
-  const nomeCliente = limparTexto(valor.nome, 120) ?? "";
-  const telefone = limparTexto(valor.telefone, 20) ?? "";
-  let dadosJson = "";
-  if (valor.dados !== undefined && valor.dados !== null) {
-    if (typeof valor.dados !== "object" || Array.isArray(valor.dados)) {
-      return erro(400, "Dados do convite inválidos.");
-    }
-    const entrada = { ...valor.dados };
-    delete entrada.foto; delete entrada.fotoFinal; delete entrada.musica;
-    const validado = validarDadosConvite(entrada, { parcial: true });
-    if (validado.mensagem) return erro(400, validado.mensagem);
-    dadosJson = JSON.stringify(validado.dados);
-  }
   let dados = {};
   if (valor.dados !== undefined) {
     const v = validarDadosConvite(valor.dados);
