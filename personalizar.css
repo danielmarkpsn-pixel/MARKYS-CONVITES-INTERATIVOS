@@ -16,7 +16,7 @@
 .campo{margin-bottom:18px}
 .campo:last-child{margin-bottom:0}
 .campo label{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
-.campo input[type="text"],.campo input[type="date"],.campo input[type="time"],.campo input[type="url"],.campo select,.campo textarea{
+.campo input[type="text"],.campo input[type="date"],.campo input[type="time"],.campo input[type="url"],.campo input[type="tel"],.campo input[type="email"],.campo input[type="number"],.campo select,.campo textarea{
   width:100%;font:inherit;font-size:15.5px;color:var(--navy);
   background:var(--bg);border:1px solid #c9d5e2;border-radius:10px;padding:12px 14px;
   transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
@@ -88,9 +88,11 @@ position:relative;
 .pz-preview{-webkit-touch-callout:none}
 .pz-phone iframe{user-select:none}
 
-/* Compra via Pix */
-.pz-pix-box{border:1px dashed var(--navy-mid);border-radius:12px;padding:16px 18px;margin:0 0 20px;background:#f4f8fc}
-.pz-pix-box p{margin:0 0 8px}
-
-
-
+/* Compra via Pix (checkout Asaas) */
+#pz-pagamento{border:1px solid #d3dce6;border-radius:12px;padding:20px;background:#f4f8fc;text-align:center}
+#pz-pagamento .campo{text-align:left}
+#pz-qr-img{display:block;width:220px;max-width:100%;height:auto;margin:0 auto 16px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px}
+#pz-qr-payload{width:100%;font:inherit;font-size:14px;color:var(--navy);background:var(--bg);border:1px solid #c9d5e2;border-radius:10px;padding:12px 14px}
+#pz-qr-payload:focus{outline:none;border-color:var(--navy-mid);box-shadow:0 0 0 3px rgba(46,102,171,.22)}
+#pz-qr-validade,#pz-qr-valor{font-size:14px;color:var(--navy);margin:12px 0 0;line-height:1.55}
+#pz-pagamento .btn{display:block;width:100%;margin-top:14px;text-align:center}
