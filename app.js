@@ -14,7 +14,7 @@ const catalog = [
  {id:"circo-magico",cover:"assets/capas/circo-magico.webp",name:"Circo Mágico",category:"aniversário",initial:"C",dark:"#2a0a0a",light:"#f5c542",description:"Lona, palhaço e pipoca: o espetáculo vai começar."},
  {id:"boneca-fashion",cover:"assets/capas/boneca-fashion.webp",name:"Boneca Fashion",category:"aniversário",initial:"B",dark:"#571e38",light:"#f7a8c4",description:"Rosa, dourado e muito brilho para uma festa de boneca."},
  {id:"kpop-star",cover:"assets/capas/kpop-star.webp",name:"K-pop Star",category:"aniversário",initial:"K",dark:"#14081f",light:"#ff2e9a",description:"Luzes neon, música e coreografia: o show vai começar."},
- {id:"unicornio-magico",cover:"assets/capas/unicornio-magico.webp",name:"Unicórnio Mágico",category:"aniversário",initial:"U",dark:"#4a2e6e",light:"#c9a7eb",description:"Arco-íris, magia e encanto em tons pastel."}
+ {id:"unicornio-magico",cover:"assets/capas/unicornio-magico.webp",name:"Unicórnio Mágico",category:"aniversário",initial:"U",dark:"#4a2e6e",light:"#c9a7eb",description:"Arco-íris, magia e encanto em tons pastel."},
 ];
 const cards=document.querySelector("#cards");
 const dialog=document.querySelector("#preview");
@@ -35,7 +35,7 @@ function render(filter="todos"){
   const info=document.createElement("div");info.className="product-info";
   const h3=document.createElement("h3");h3.textContent=item.name;
   const p=document.createElement("p");p.textContent=catLabel;
-  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado"||item.id==="mundo-gamer"||item.id==="mundo-blox"||item.id==="circo-magico"||item.id==="boneca-fashion"||item.id==="kpop-star"||item.id==="unicornio-magico";
+  const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado"||item.id==="mundo-gamer"||item.id==="mundo-blox"||item.id==="circo-magico"||item.id==="boneca-fashion"||item.id==="kpop-star"||item.id==="unicornio-magico"||item.id==="patinhas-felizes"||item.id==="miau-real"||item.id==="cantinho-alado";
   const btnP=document.createElement("button");btnP.type="button";btnP.className="btn-personalizar";btnP.textContent="Personalizar este modelo ✎";btnP.addEventListener("click",()=>{location.href="personalizar.html?modelo="+item.id;});
   const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Edite e veja a prévia na tela de personalização":"Em preparação • Indisponível para compra";
   info.append(h3,p,btnP,soon);article.append(art,info);cards.append(article);
