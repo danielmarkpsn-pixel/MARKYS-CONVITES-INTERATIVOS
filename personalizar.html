@@ -19,7 +19,7 @@
 <p class="eyebrow">PERSONALIZE SEU CONVITE</p>
 <h1>Monte o seu convite</h1>
 <p>Preencha os dados, adicione fotos e música e acompanhe o resultado na prévia ao vivo, no modelo escolhido. Suas alterações ficam salvas como rascunho neste navegador.</p>
-<p class="pz-demo-note">Modo demonstração: por enquanto, o envio é feito por e-mail e o envio definitivo de arquivos (fotos e música) chega com o checkout, na próxima etapa da loja.</p>
+<p class="pz-demo-note">Pagamento por Pix: gere o QR Code nesta tela e, com o pagamento confirmado, enviamos o link do convite para o seu e-mail. As fotos e a música seguem neste navegador até a confirmação do pagamento.</p>
 </div>
 <div class="pz-layout">
 <form id="pz-form" class="pz-form" novalidate>
@@ -135,41 +135,47 @@
 </div>
 <section class="pz-card" aria-labelledby="pz-h-compra">
 <h2 id="pz-h-compra">Comprar com Pix</h2>
-<p class="ajuda">Ao finalizar, seu pedido entra no nosso banco de solicitações: fazemos as edições finais do seu convite e, com o pagamento confirmado, liberamos o link para o seu e-mail.</p>
-<div class="pz-pix-box">
-<p>Chave Pix da MARKYS: <strong id="pz-chave-loja">a definir</strong></p>
-<p>Valor do convite: <strong id="pz-preco">a definir</strong></p>
-<button type="button" class="btn btn-ghost-dark" id="btn-copiar-pix">Copiar chave Pix</button>
-<p class="ajuda">Faça o Pix, preencha seus dados e envie o pedido. Recebemos tudo por e-mail, conferimos o pagamento e respondemos com o link do convite.</p>
+<p class="ajuda">Ao finalizar, seu pedido fica registrado no nosso banco de solicitações: pague o Pix gerado aqui mesmo e, com o pagamento confirmado, fazemos as edições finais do seu convite e enviamos o link para o seu e-mail.</p>
+<div class="pz-duo">
+<div class="campo">
+<label for="f-email">E-mail</label>
+<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email">
 </div>
 <div class="campo">
-<label for="f-comprador">Seu nome completo</label>
-<input id="f-comprador" name="comprador" type="text" maxlength="120" autocomplete="name">
+<label for="f-email-confirm">Confirmar e-mail</label>
+<input id="f-email-confirm" name="emailConfirm" type="email" maxlength="120" autocomplete="email">
+</div>
 </div>
 <div class="pz-duo">
 <div class="campo">
-<label for="f-telefone">Telefone / WhatsApp</label>
+<label for="f-telefone">Telefone</label>
 <input id="f-telefone" name="telefone" type="tel" maxlength="20" autocomplete="tel">
 </div>
 <div class="campo">
-<label for="f-email">Seu e-mail</label>
-<input id="f-email" name="email" type="email" maxlength="120" autocomplete="email">
+<label for="f-comprador">Nome</label>
+<input id="f-comprador" name="comprador" type="text" maxlength="120" autocomplete="name">
 </div>
-</div>
-<div class="pz-duo">
-<div class="campo">
-<label for="f-pagador">Nome de quem pagou o Pix</label>
-<input id="f-pagador" name="pagador" type="text" maxlength="120" autocomplete="off">
 </div>
 <div class="campo">
-<label for="f-chavepagador">Chave Pix usada no pagamento</label>
-<input id="f-chavepagador" name="chavepagador" type="text" maxlength="120" autocomplete="off">
+<label for="f-cpf">CPF</label>
+<input id="f-cpf" name="cpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00">
+<p class="ajuda">Necessário para gerar a cobrança Pix.</p>
 </div>
+<div id="pz-pagamento" hidden>
+<img id="pz-qr-img" alt="QR Code Pix">
+<div class="campo">
+<label for="pz-qr-payload">Código Pix (copia e cola)</label>
+<input id="pz-qr-payload" type="text" readonly>
+</div>
+<button type="button" class="btn btn-ghost-dark" id="btn-copiar-qr">Copiar código Pix</button>
+<p id="pz-qr-validade"></p>
+<p id="pz-qr-valor"></p>
+<button type="button" class="btn btn-primary" id="btn-verificar-pagamento">Já paguei — verificar</button>
 </div>
 </section>
 <div class="pz-envio">
-<button type="button" class="btn btn-primary btn-enviar" id="btn-enviar">Enviar pedido para análise</button>
-<p class="pz-aviso">Ao enviar, seu programa de e-mail abre com o pedido completo (dados do convite + seus dados de compra) para você revisar e mandar pra MARKYS. As fotos e a música da prévia ficam neste navegador por enquanto; o envio definitivo dos arquivos é combinado na confirmação do pedido.</p>
+<button type="button" class="btn btn-primary btn-enviar" id="btn-enviar">Gerar Pix e pagar</button>
+<p class="pz-aviso">Ao gerar o Pix, seu pedido fica registrado no nosso banco de solicitações e o QR Code aparece aqui mesmo — não é preciso enviar e-mail. As fotos e a música da prévia ficam neste navegador por enquanto; o envio definitivo dos arquivos é combinado após a confirmação do pagamento.</p>
 </div>
 </form>
 <aside class="pz-preview" aria-labelledby="pz-h-previa">
