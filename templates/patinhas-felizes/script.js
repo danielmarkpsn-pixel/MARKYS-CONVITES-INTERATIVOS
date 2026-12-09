@@ -47,7 +47,7 @@
   modal.onclick = ev => { if (ev.target === modal) hideModal(); };
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") hideModal(); });
 
-  const link = (id, url) => { if (/^https:\/\/i.test(url || "")) { e(id).href = url; toggle(id, true); } };
+  const link = (id, url) => { if (/^https:\/\//i.test(url || "")) { e(id).href = url; toggle(id, true); } };
 
   // RSVP: com slug (?i=) registra no backend; sem slug, é demonstração
   toggle("rsvp", true);
