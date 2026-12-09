@@ -1,0 +1,4 @@
+// Dados desta instância do convite (demonstração).
+// As chaves seguem o manifest.json do template. Na Etapa 3 (backend),
+// este arquivo será gerado a partir dos dados do pedido do comprador.
+window.CONVITE_CONFIG={nome:"Pipoca",idade:"1",data:"2027-11-06",horario:"15:00",local:"Jardim Alado Eventos (exemplo)",endereco:"Endereço ilustrativo",mensagem:"Piu piu! Vai ter muita alegria, flores e diversão. Venha celebrar comigo!",mapa:"https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20%28exemplo%29",pix:"exemplo@markys.com.br",pixValor:"R$ 50,00",manual:"Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.",traje:"Traje leve e colorido — venha pronto para celebrar no jardim",musica:"",foto:"assets/aniversariante.webp",fotoFinal:"assets/encerramento.webp"};

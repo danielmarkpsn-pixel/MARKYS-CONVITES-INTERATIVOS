@@ -1,0 +1,4 @@
+// Dados desta instância do convite (demonstração).
+// As chaves seguem o manifest.json do template. Na Etapa 3 (backend),
+// este arquivo será gerado a partir dos dados do pedido do comprador.
+window.CONVITE_CONFIG={nome:"Thor",idade:"3",data:"2027-10-09",horario:"16:00",local:"Espaço Pet Festa (exemplo)",endereco:"Endereço ilustrativo",mensagem:"Au au! Vai ter muita brincadeira, petisco e diversão. Venha celebrar comigo!",mapa:"https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)",pix:"exemplo@markys.com.br",pixValor:"R$ 50,00",manual:"Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.",traje:"Traje confortável e colorido — venha pronto para brincar e celebrar",musica:"",foto:"assets/aniversariante.webp",fotoFinal:"assets/encerramento.webp"};
