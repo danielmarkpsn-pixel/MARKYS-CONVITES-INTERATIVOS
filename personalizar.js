@@ -1,14 +1,16 @@
 "use strict";
 
-// Tela de personalização do convite (modo demonstração).
+// Tela de personalização do convite.
 // O cliente preenche os dados, adiciona fotos e música e vê a prévia ao
 // vivo: o config montado é gravado em sessionStorage
 // ("markys_preview_config") e o template é carregado no iframe com
 // "?preview=1" — o assets/convite-loader.js lê esse config de lá.
 // O rascunho fica em sessionStorage ("markys_rascunho_<slug>"): dura
 // enquanto a aba estiver aberta e é apagado ao fechá-la.
-// Não há backend nesta etapa: o envio é um resumo por e-mail (mailto) e
-// os arquivos (fotos/música) só existem na prévia até o checkout (Etapa 4).
+// Checkout (Etapa 4): o pedido é registrado em POST /api/pedidos e a
+// cobrança Pix é gerada em POST /api/pedidos/:id/cobranca (Asaas); o QR
+// Code aparece na tela e o pagamento é conferido em GET /api/pedidos/:id.
+// Os arquivos (fotos/música) só existem na prévia até a confirmação.
 
 // Modelos do catálogo e seus dados de demonstração (espelham app.js e o
 // config.js de cada template; são o ponto de partida do formulário).
@@ -36,12 +38,12 @@ const MODELOS = [
   { id: "mundo-blox", name: "Mundo dos Blocos", category: "aniversário",
     demo: { nome: "Lucas", idade: "8", data: "2027-09-18", horario: "15:00", local: "Salão Bloquinhos Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Monte, explore e divirta-se: minha festa de bloquinhos vai ser incrível!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje confortável — venha pronto para brincar e construir", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "circo-magico", name: "Circo Mágico", category: "aniversário",
-    demo: { nome: "Miguel", idade: "7", data: "2027-10-02", horario: "17:00", local: "Circo Estrela Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "O espetáculo vai começar! Venha rir, se encantar e celebrar comigo sob a lona do circo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje colorido e confortável — venha pronto para brincar", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },   
-  { id: "boneca-fashion", name: "Boneca Fashion", category: "aniversário",     
-   demo: { nome: "Alice", idade: "7", data: "2027-11-13", horario: "16:00", local: "Salão Encanto Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma festa de boneca cheia de rosa, dourado e muito brilho. Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de festa — rosa, dourado e muito brilho são bem-vindos", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },   
-  { id: "kpop-star", name: "K-pop Star", category: "aniversário",     
-   demo: { nome: "Valentina", idade: "9", data: "2027-11-27", horario: "17:00", local: "Espaço Pop Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Luzes, música e coreografia: meu show de aniversário vai ser incrível!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje pop — roxo, magenta ou neon é bem-vindo", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },   
-  { id: "unicornio-magico", name: "Unicórnio Mágico", category: "aniversário",     
+    demo: { nome: "Miguel", idade: "7", data: "2027-10-02", horario: "17:00", local: "Circo Estrela Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "O espetáculo vai começar! Venha rir, se encantar e celebrar comigo sob a lona do circo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje colorido e confortável — venha pronto para brincar", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "boneca-fashion", name: "Boneca Fashion", category: "aniversário",
+   demo: { nome: "Alice", idade: "7", data: "2027-11-13", horario: "16:00", local: "Salão Encanto Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Uma festa de boneca cheia de rosa, dourado e muito brilho. Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje de festa — rosa, dourado e muito brilho são bem-vindos", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "kpop-star", name: "K-pop Star", category: "aniversário",
+   demo: { nome: "Valentina", idade: "9", data: "2027-11-27", horario: "17:00", local: "Espaço Pop Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Luzes, música e coreografia: meu show de aniversário vai ser incrível!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje pop — roxo, magenta ou neon é bem-vindo", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
+  { id: "unicornio-magico", name: "Unicórnio Mágico", category: "aniversário",
    demo: { nome: "Helena", idade: "6", data: "2027-12-11", horario: "15:00", local: "Salão Arco-íris Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Um dia mágico de arco-íris e unicórnios! Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje lilás, rosa ou branco — venha pronto para brincar no jardim mágico", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "patinhas-felizes", name: "Patinhas Felizes", category: "aniversário",
    demo: { nome: "Thor", idade: "3", data: "2027-10-09", horario: "16:00", local: "Espaço Pet Festa (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Au au! Vai ter muita brincadeira, petisco e diversão. Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje confortável e colorido — venha pronto para brincar e celebrar", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
@@ -58,8 +60,8 @@ const CAMPOS_TEXTO = ["nome", "data", "horario", "local", "endereco", "mapa",
   "mensagem", "traje", "manual", "pix", "pixValor", "idade", "iniciais"];
 const LIMITE_MUSICA = 4 * 1024 * 1024; // 4 MB
 const CHAVE_PREVIA = "markys_preview_config";
-// Dados de venda da loja (Pix): preencher com a chave oficial e o preço do convite.
-const PIX_LOJA = { chave: "", preco: "" };
+// Base da API pública da loja (Worker Cloudflare).
+const API_BASE = "https://markys-convites-api.danielmarkpsn.workers.dev";
 
 const $ = (seletor) => document.querySelector(seletor);
 const selectModelo = $("#f-modelo");
@@ -101,9 +103,9 @@ try {
 let estado = carregarEstado(slugAtual);
 
 function carregarEstado(slug) {
-  const modelo = MODELOS.find((m) => m.id === slug); 
+  const modelo = MODELOS.find((m) => m.id === slug);
   const base = Object.assign({}, modelo.demo);
-  musicaArquivo = "";  
+  musicaArquivo = "";
       musicaBlobUrl = "";
   let dataSalva = false;
   try {
@@ -113,12 +115,12 @@ function carregarEstado(slug) {
       CHAVES.forEach((chave) => {
         if (typeof salvo[chave] === "string") base[chave] = salvo[chave];
       });
-      if (typeof salvo.data === "string" && salvo.data) dataSalva = true; 
+      if (typeof salvo.data === "string" && salvo.data) dataSalva = true;
       if (typeof salvo.musicaArquivo === "string") musicaArquivo = salvo.musicaArquivo;
     }
   } catch (e) { /* sem rascunho legível: usa a demonstração */ }
-  // Só 15 anos tem data fixa de demonstração; nos outros modelos a data 
-  // começa vazia para o cliente escolher (salvo se ele já salvou uma). 
+  // Só 15 anos tem data fixa de demonstração; nos outros modelos a data
+  // começa vazia para o cliente escolher (salvo se ele já salvou uma).
   if (modelo.category !== "15 anos" && !dataSalva) base.data = "";
   return base;
 }
@@ -166,8 +168,8 @@ function montarConfig() {
   if (mapa && !/^https?:\/\//i.test(mapa)) {
     cfg.mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapa);
   }
-  // Música: o arquivo enviado tem prioridade sobre o link. O arquivo vai 
-  // como URL temporária (blob) para a prévia não estourar a cota do 
+  // Música: o arquivo enviado tem prioridade sobre o link. O arquivo vai
+  // como URL temporária (blob) para a prévia não estourar a cota do
   // sessionStorage; a data URL fica só para o rascunho.
   cfg.musica = musicaBlobUrl || musicaArquivo || cfg.musica.trim();
   return cfg;
@@ -295,9 +297,9 @@ function processarMusica(arquivo) {
   const leitor = new FileReader();
   leitor.onload = () => {
     musicaArquivo = String(leitor.result);
-    try { 
-      if (musicaBlobUrl) URL.revokeObjectURL(musicaBlobUrl); 
-      musicaBlobUrl = URL.createObjectURL(arquivo); 
+    try {
+      if (musicaBlobUrl) URL.revokeObjectURL(musicaBlobUrl);
+      musicaBlobUrl = URL.createObjectURL(arquivo);
     } catch (e) { musicaBlobUrl = ""; }
     atualizarInfoMusica();
     salvarRascunho();
@@ -309,70 +311,172 @@ function processarMusica(arquivo) {
   leitor.readAsDataURL(arquivo);
 }
 
-/* ---------- Envio (demonstração, por e-mail) ---------- */
+/* ---------- Compra via Pix (checkout Asaas) ---------- */
 function formatarData(iso) {
   const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
   return partes ? partes[3] + "/" + partes[2] + "/" + partes[1] : (iso || "");
 }
+function formatarValor(centavos) {
+  return (Number(centavos) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+function formatarExpiracao(valor) {
+  if (!valor) return "";
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? String(valor) : data.toLocaleString("pt-BR");
+}
+// CPF: 11 dígitos, rejeita sequências de dígitos iguais e valida os dois
+// dígitos verificadores. Aceita com ou sem pontuação.
+function cpfValido(cpf) {
+  const digitos = (cpf || "").replace(/\D/g, "");
+  if (digitos.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(digitos)) return false;
+  const digito = (base, pesoInicial) => {
+    let soma = 0;
+    for (let i = 0; i < base.length; i++) soma += Number(base[i]) * (pesoInicial - i);
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  return digito(digitos.slice(0, 9), 10) === Number(digitos[9]) &&
+    digito(digitos.slice(0, 10), 11) === Number(digitos[10]);
+}
 
-async function enviarEmail() {
+let pedidoAtualId = ""; // id do pedido com cobrança Pix gerada
+
+async function gerarPix() {
   const modelo = modeloAtual();
   const cfg = montarConfig();
   const comprador = {
     nome: $("#f-comprador").value.trim(),
     telefone: $("#f-telefone").value.trim(),
     email: $("#f-email").value.trim(),
-    pagador: $("#f-pagador").value.trim(),
-    chavePagador: $("#f-chavepagador").value.trim()
+    emailConfirm: $("#f-email-confirm").value.trim(),
+    cpf: $("#f-cpf").value.trim()
   };
   if (!comprador.nome || comprador.email.indexOf("@") < 1 || comprador.telefone.replace(/\D/g, "").length < 8) {
     mostrarErro("Para comprar com Pix, preencha seu nome, um e-mail válido e seu telefone/WhatsApp na seção \"Comprar com Pix\".");
     $("#f-comprador").focus();
     return;
   }
+  if (comprador.email !== comprador.emailConfirm) {
+    mostrarErro("Os e-mails não conferem. Digite o mesmo e-mail nos dois campos.");
+    $("#f-email-confirm").focus();
+    return;
+  }
+  if (!cpfValido(comprador.cpf)) {
+    mostrarErro("Informe um CPF válido para gerar a cobrança Pix.");
+    $("#f-cpf").focus();
+    return;
+  }
   ocultarErro();
-  let pedidoId = "";
+  const botao = $("#btn-enviar");
+  botao.disabled = true;
+  botao.textContent = "Gerando Pix…";
   try {
-    const resposta = await fetch("https://markys-convites-api.danielmarkpsn.workers.dev/api/pedidos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: comprador.email, templateSlug: modelo.id })
+    // 1) Registra o pedido (só texto: foto e música não vão — o envio
+    // definitivo é combinado na confirmação do pagamento).
+    const dadosPedido = {};
+    ["nome", "idade", "iniciais", "data", "horario", "local", "endereco",
+     "mensagem", "mapa", "traje", "manual", "pix", "pixValor"].forEach((chave) => {
+      if (cfg[chave]) dadosPedido[chave] = cfg[chave];
     });
-    if (resposta.ok) { const dados = await resposta.json(); pedidoId = dados.id || ""; }
-  } catch (e) { /* sem API no momento: o pedido segue só por e-mail */ }
-  const temFotoEnviada = cfg.foto.indexOf("data:") === 0;
-  const linhas = [
-    "PEDIDO DE COMPRA VIA PIX — BANCO DE SOLICITAÇÕES",
-    "Pedido registrado: " + (pedidoId || "não registrado (API indisponível)") + " — situação: aguardando pagamento",
-    "Comprador: " + comprador.nome,
-    "Telefone/WhatsApp: " + comprador.telefone,
-    "E-mail do comprador: " + comprador.email,
-    "Nome de quem pagou o Pix: " + (comprador.pagador || "—"),
-    "Chave Pix usada no pagamento: " + (comprador.chavePagador || "—"),
-    "",
-    "Modelo escolhido: " + modelo.name + " (" + modelo.id + ")",
-    "Nome: " + (cfg.nome || "—"),
-    ...(cfg.idade ? ["Idade: " + cfg.idade + (cfg.idade === "1" ? " ano" : " anos")] : []),
-    ...(cfg.iniciais ? ["Iniciais do casal: " + cfg.iniciais] : []),
-    "Data: " + (formatarData(cfg.data) || "—"),
-    "Horário: " + (cfg.horario || "—"),
-    "Local: " + (cfg.local || "—"),
-    "Endereço: " + (cfg.endereco || "—"),
-    "Localização (mapa): " + (cfg.mapa || "—"),
-    "Mensagem: " + (cfg.mensagem || "—"),
-    "Dress code: " + (cfg.traje || "—"),
-    "Manual do convidado: " + (cfg.manual || "—"),
-    "Chave Pix (sugestão de presente): " + (cfg.pix || "—"),
-    "Valor sugerido (Pix): " + (cfg.pixValor || "—"),
-    "Música: " + (musicaArquivo ? "arquivo enviado pelo cliente (o envio definitivo do arquivo chega com o checkout)" : (cfg.musica || "—")),
-    "Fotos: " + (temFotoEnviada ? "fotos enviadas pelo cliente (o envio definitivo dos arquivos chega com o checkout)" : "fotos de demonstração do modelo"),
-    "",
-    "Enviado pela tela de personalização da loja MARKYS (modo demonstração)."
-  ];
-  const assunto = "Pedido Pix — " + modelo.name + " — " + comprador.nome;
-  window.location.href = "mailto:danielmarkpsn@gmail.com?subject=" +
-    encodeURIComponent(assunto) + "&body=" + encodeURIComponent(linhas.join("\n"));
-  mostrarStatus("Seu pedido entrou no nosso banco de solicitações. Abrimos seu programa de e-mail com os detalhes — é só revisar e enviar: fazemos as edições finais e, com o Pix confirmado, liberamos o link do convite para o seu e-mail.");
+    let resposta;
+    try {
+      resposta = await fetch(API_BASE + "/api/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: comprador.email, templateSlug: modelo.id,
+          nome: comprador.nome, telefone: comprador.telefone, dados: dadosPedido })
+      });
+    } catch (e) {
+      mostrarErro("Não foi possível registrar seu pedido. Confira sua conexão e tente de novo.");
+      return;
+    }
+    if (!resposta.ok) {
+      mostrarErro("Não foi possível registrar seu pedido. Tente de novo em instantes.");
+      return;
+    }
+    const pedido = await resposta.json().catch(() => ({}));
+    if (!pedido.id) {
+      mostrarErro("Não foi possível registrar seu pedido. Tente de novo em instantes.");
+      return;
+    }
+    pedidoAtualId = pedido.id;
+    // 2) Gera a cobrança Pix (Asaas) com o CPF do comprador (só dígitos).
+    let cobrancaResp;
+    try {
+      cobrancaResp = await fetch(API_BASE + "/api/pedidos/" + encodeURIComponent(pedidoAtualId) + "/cobranca", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cpf: comprador.cpf.replace(/\D/g, "") })
+      });
+    } catch (e) {
+      mostrarErro("Não foi possível gerar o QR Code Pix. Confira sua conexão e tente de novo.");
+      return;
+    }
+    if (cobrancaResp.status === 404) {
+      mostrarErro("Pedido não encontrado. Gere o Pix novamente.");
+      return;
+    }
+    if (cobrancaResp.status === 409) {
+      mostrarErro("Este pedido já foi pago. Se já recebeu o link do convite, confira seu e-mail.");
+      return;
+    }
+    if (!cobrancaResp.ok) {
+      mostrarErro("Não foi possível gerar o QR Code Pix. Tente de novo em instantes.");
+      return;
+    }
+    const cobranca = await cobrancaResp.json().catch(() => ({}));
+    if (!cobranca.qrCodeImagem || !cobranca.qrCodePayload) {
+      mostrarErro("Não foi possível gerar o QR Code Pix. Tente de novo em instantes.");
+      return;
+    }
+    // 3) Mostra o QR Code, o código copia e cola, a validade e o valor.
+    $("#pz-qr-img").src = cobranca.qrCodeImagem;
+    $("#pz-qr-payload").value = cobranca.qrCodePayload;
+    const validade = formatarExpiracao(cobranca.expiracao || cobranca.expirationDate);
+    $("#pz-qr-validade").textContent = validade ? "Pix válido até " + validade + "." : "";
+    $("#pz-qr-valor").textContent = cobranca.valorCentavos != null
+      ? "Valor: " + formatarValor(cobranca.valorCentavos) + "."
+      : "";
+    $("#pz-pagamento").hidden = false;
+    const btnVerificar = $("#btn-verificar-pagamento");
+    btnVerificar.hidden = false;
+    btnVerificar.disabled = false;
+    mostrarStatus("QR Code Pix gerado. Escaneie com o aplicativo do seu banco ou copie o código acima.");
+    $("#pz-pagamento").scrollIntoView({ behavior: "smooth", block: "center" });
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Gerar Pix e pagar";
+  }
+}
+
+async function verificarPagamento() {
+  if (!pedidoAtualId) return;
+  const botao = $("#btn-verificar-pagamento");
+  botao.disabled = true;
+  try {
+    const resposta = await fetch(API_BASE + "/api/pedidos/" + encodeURIComponent(pedidoAtualId));
+    if (resposta.status === 404) {
+      mostrarErro("Pedido não encontrado. Gere o Pix novamente.");
+      return;
+    }
+    if (!resposta.ok) {
+      mostrarErro("Não foi possível verificar o pagamento agora. Tente de novo em instantes.");
+      return;
+    }
+    const pedido = await resposta.json().catch(() => ({}));
+    if (pedido.situacao === "pago") {
+      ocultarErro();
+      mostrarStatus("Pagamento confirmado! Vamos preparar seu convite e enviar o link para o seu e-mail.");
+      botao.hidden = true;
+    } else {
+      mostrarStatus("Ainda não identificamos o pagamento. Se já pagou, aguarde alguns instantes e tente de novo.");
+    }
+  } catch (e) {
+    mostrarErro("Não foi possível verificar o pagamento agora. Confira sua conexão e tente de novo.");
+  } finally {
+    if (!botao.hidden) botao.disabled = false;
+  }
 }
 
 /* ---------- Inicialização e eventos ---------- */
@@ -405,21 +509,21 @@ CAMPOS_TEXTO.forEach((chave) => {
     agendarPrevia();
   });
 });
-// Link de música: só arquivo de áudio direto toca no convite. 
-function ehAudioDireto(url) { 
-  if (!url) return true; 
-  if (url.indexOf("data:audio/") === 0 || url.indexOf("blob:") === 0) return true; 
-  return /\.(mp3|m4a|aac|ogg|oga|wav|flac)(\?|#|$)/i.test(url); 
-} 
-const MENSAGEM_LINK_MUSICA = "Esse link não é um arquivo de áudio direto (links de YouTube ou Spotify não tocam no convite). Cole o link direto do MP3 ou envie o arquivo de áudio abaixo."; 
+// Link de música: só arquivo de áudio direto toca no convite.
+function ehAudioDireto(url) {
+  if (!url) return true;
+  if (url.indexOf("data:audio/") === 0 || url.indexOf("blob:") === 0) return true;
+  return /\.(mp3|m4a|aac|ogg|oga|wav|flac)(\?|#|$)/i.test(url);
+}
+const MENSAGEM_LINK_MUSICA = "Esse link não é um arquivo de áudio direto (links de YouTube ou Spotify não tocam no convite). Cole o link direto do MP3 ou envie o arquivo de áudio abaixo.";
 
 $("#f-musica-url").addEventListener("input", (evento) => {
   estado.musica = evento.target.value;
-  const link = evento.target.value.trim(); 
-  if (link && !ehAudioDireto(link)) { 
-    mostrarErro(MENSAGEM_LINK_MUSICA); 
+  const link = evento.target.value.trim();
+  if (link && !ehAudioDireto(link)) {
+    mostrarErro(MENSAGEM_LINK_MUSICA);
   } else if (erroEl.textContent === MENSAGEM_LINK_MUSICA) {
-    ocultarErro(); 
+    ocultarErro();
   }
   salvarRascunho();
   agendarPrevia();
@@ -439,8 +543,8 @@ $("#btn-atualizar").addEventListener("click", () => atualizarPrevia(true));
 $("#btn-limpar").addEventListener("click", () => {
   try { window.sessionStorage.removeItem(chaveRascunho()); } catch (e) { /* ignore */ }
   musicaArquivo = "";
-  if (musicaBlobUrl) { try { URL.revokeObjectURL(musicaBlobUrl); } catch (e) { /* ignore */ } } 
-  musicaBlobUrl = ""; 
+  if (musicaBlobUrl) { try { URL.revokeObjectURL(musicaBlobUrl); } catch (e) { /* ignore */ } }
+  musicaBlobUrl = "";
   estado = Object.assign({}, modeloAtual().demo);
   if (modeloAtual().category !== "15 anos") estado.data = "";
   $("#f-foto").value = "";
@@ -450,19 +554,23 @@ $("#btn-limpar").addEventListener("click", () => {
   ocultarErro();
   mostrarStatus("Rascunho apagado. O formulário voltou aos dados de demonstração do modelo " + modeloAtual().name + ".");
 });
-$("#btn-enviar").addEventListener("click", enviarEmail);
+$("#btn-enviar").addEventListener("click", gerarPix);
+$("#btn-verificar-pagamento").addEventListener("click", verificarPagamento);
+$("#btn-copiar-qr").addEventListener("click", () => {
+  const campo = $("#pz-qr-payload");
+  const copiar = () => mostrarStatus("Código Pix copiado.");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(campo.value).then(copiar).catch(() => {
+      campo.select();
+      try { document.execCommand("copy"); copiar(); }
+      catch (e) { mostrarErro("Não foi possível copiar automaticamente. Selecione o código e copie manualmente."); }
+    });
+  } else {
+    campo.select();
+    try { document.execCommand("copy"); copiar(); }
+    catch (e) { mostrarErro("Não foi possível copiar automaticamente. Selecione o código e copie manualmente."); }
+  }
+});
 
 // Proteção da prévia: sem menu de contexto sobre a moldura do celular.
 document.querySelector(".pz-phone").addEventListener("contextmenu", (ev) => ev.preventDefault());
-
-// Compra via Pix: mostra os dados da loja e copia a chave.
-(function () {
-  const chaveEl = document.querySelector("#pz-chave-loja");
-  const precoEl = document.querySelector("#pz-preco");
-  if (PIX_LOJA.chave) chaveEl.textContent = PIX_LOJA.chave;
-  if (PIX_LOJA.preco) precoEl.textContent = PIX_LOJA.preco;
-  document.querySelector("#btn-copiar-pix").addEventListener("click", () => {
-    if (!PIX_LOJA.chave) { mostrarStatus("A chave Pix da loja ainda será cadastrada."); return; }
-    navigator.clipboard.writeText(PIX_LOJA.chave).then(() => mostrarStatus("Chave Pix copiada."));
-  });
-})();
