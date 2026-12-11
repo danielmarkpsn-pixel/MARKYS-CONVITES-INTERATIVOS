@@ -24,6 +24,12 @@ const dialog=document.querySelector("#preview");
 const title=document.querySelector("#preview-title");
 const visual=document.querySelector("#preview-visual");
 const description=document.querySelector("#preview-description");
+// Preço do catálogo: vem da API (campo precoCentavos), nunca fixo no código.
+const API_BASE = "https://markys-convites-api.danielmarkpsn.workers.dev";
+const precos = new Map();
+function formatarValor(centavos) {
+  return (Number(centavos) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
 function render(filter="todos"){
  cards.replaceChildren();
  let cardIndex=0;
@@ -41,7 +47,13 @@ function render(filter="todos"){
   const demo=item.id==="floresta-encantada"||item.id==="jardim-dos-sonhos"||item.id==="princesa-real"||item.id==="noite-encantada"||item.id==="amor-eterno"||item.id==="black-and-gold"||item.id==="catedral-eterna"||item.id==="rose-chic"||item.id==="anos-20-dourado"||item.id==="mundo-gamer"||item.id==="mundo-blox"||item.id==="circo-magico"||item.id==="boneca-fashion"||item.id==="kpop-star"||item.id==="unicornio-magico"||item.id==="patinhas-felizes"||item.id==="miau-real"||item.id==="cantinho-alado";
   const btnP=document.createElement("button");btnP.type="button";btnP.className="btn-personalizar";btnP.textContent="Personalizar este modelo ✎";btnP.addEventListener("click",()=>{location.href="personalizar.html?modelo="+item.id;});
   const soon=document.createElement("span");soon.className="soon";soon.textContent=demo?"Edite e veja a prévia na tela de personalização":"Em preparação • Indisponível para compra";
-  info.append(h3,p,btnP,soon);article.append(art,info);cards.append(article);
+  const filhos=[h3,p];
+  if(precos.has(item.id)){
+    const precoEl=document.createElement("p");precoEl.className="preco";precoEl.textContent=formatarValor(precos.get(item.id));
+    filhos.push(precoEl);
+  }
+  filhos.push(btnP,soon);
+  info.append(...filhos);article.append(art,info);cards.append(article);
  }
 }
 function show(item){
@@ -57,7 +69,21 @@ document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",(
 }));
 document.querySelector("#close-preview").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});
-render();
+// Carrega os preços da API e só então monta os cartões (o esqueleto em
+// index.html cobre a espera); sem a API, os cartões aparecem sem preço.
+function carregarPrecos() {
+  const limite = new Promise((resolver) => setTimeout(() => resolver(null), 5000));
+  const busca = fetch(API_BASE + "/api/templates")
+    .then((resposta) => (resposta.ok ? resposta.json() : null))
+    .catch(() => null);
+  return Promise.race([busca, limite]).then((dados) => {
+    const lista = dados && Array.isArray(dados.templates) ? dados.templates : [];
+    lista.forEach((t) => {
+      if (t && t.slug && t.precoCentavos != null) precos.set(t.slug, t.precoCentavos);
+    });
+  }).finally(() => render());
+}
+carregarPrecos();
 
 /* ---------- Movimento e interatividade ---------- */
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");

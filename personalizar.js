@@ -179,6 +179,29 @@ function urlPrevia() {
   return "templates/" + slugAtual + "/index.html?preview=1";
 }
 
+/* ---------- Ajustes da prévia no quadro de celular ---------- */
+// A capa do convite usa 100svh e a barra de demonstração do template
+// (~40px) empurra a pílula "Toque no envelope" para baixo do quadro, e
+// a barra quebra em duas linhas no quadro de 390px. O iframe é do mesmo
+// domínio, então a tela injeta um CSS só de prévia no documento do
+// iframe a cada carregamento: barra em uma linha e capa com a altura
+// descontada da barra, para a capa inteira caber no quadro sem rolagem.
+const CSS_PREVIA =
+  "body>aside{white-space:nowrap!important;font-size:12px!important;padding:8px 4px!important;overflow:hidden!important}" +
+  ".opening{min-height:calc(100svh - 40px)!important}" +
+  ".capa-convite{height:calc(100svh - 40px)!important}";
+function aplicarAjustesPrevia() {
+  try {
+    const doc = iframe.contentDocument;
+    if (!doc || !doc.head || doc.getElementById("markys-ajustes-previa")) return;
+    const estilo = doc.createElement("style");
+    estilo.id = "markys-ajustes-previa";
+    estilo.textContent = CSS_PREVIA;
+    doc.head.appendChild(estilo);
+  } catch (e) { /* prévia indisponível: segue sem os ajustes */ }
+}
+iframe.addEventListener("load", aplicarAjustesPrevia);
+
 function atualizarPrevia(avisar) {
   const cfg = montarConfig();
   if (avisar && !cfg.data) {
@@ -319,6 +342,25 @@ function formatarData(iso) {
 function formatarValor(centavos) {
   return (Number(centavos) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+// Preço do modelo: vem da API (campo precoCentavos) e aparece no botão
+// "Gerar Pix e pagar"; sem a API, o botão fica sem o valor.
+const precosModelos = new Map();
+function atualizarRotuloEnviar() {
+  const preco = precosModelos.get(slugAtual);
+  $("#btn-enviar").textContent = preco != null
+    ? "Gerar Pix e pagar · " + formatarValor(preco)
+    : "Gerar Pix e pagar";
+}
+fetch(API_BASE + "/api/templates")
+  .then((resposta) => (resposta.ok ? resposta.json() : null))
+  .catch(() => null)
+  .then((dados) => {
+    const lista = dados && Array.isArray(dados.templates) ? dados.templates : [];
+    lista.forEach((t) => {
+      if (t && t.slug && t.precoCentavos != null) precosModelos.set(t.slug, t.precoCentavos);
+    });
+    atualizarRotuloEnviar();
+  });
 function formatarExpiracao(valor) {
   if (!valor) return "";
   const data = new Date(valor);
@@ -446,7 +488,7 @@ async function gerarPix() {
     $("#pz-pagamento").scrollIntoView({ behavior: "smooth", block: "center" });
   } finally {
     botao.disabled = false;
-    botao.textContent = "Gerar Pix e pagar";
+    atualizarRotuloEnviar();
   }
 }
 
@@ -488,6 +530,7 @@ MODELOS.forEach((modelo) => {
 });
 selectModelo.value = slugAtual;
 aplicarModelo();
+atualizarRotuloEnviar();
 atualizarPrevia(false);
 
 selectModelo.addEventListener("change", () => {
@@ -496,6 +539,7 @@ selectModelo.addEventListener("change", () => {
   $("#f-foto").value = "";
   inputMusicaArquivo.value = "";
   aplicarModelo();
+  atualizarRotuloEnviar();
   atualizarPrevia(false);
   mostrarStatus("Modelo trocado para " + modeloAtual().name + ". A prévia foi recarregada com os dados salvos dele.");
 });
