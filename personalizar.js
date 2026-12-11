@@ -45,11 +45,11 @@ const MODELOS = [
    demo: { nome: "Valentina", idade: "9", data: "2027-11-27", horario: "17:00", local: "Espaço Pop Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Luzes, música e coreografia: meu show de aniversário vai ser incrível!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje pop — roxo, magenta ou neon é bem-vindo", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
   { id: "unicornio-magico", name: "Unicórnio Mágico", category: "aniversário",
    demo: { nome: "Helena", idade: "6", data: "2027-12-11", horario: "15:00", local: "Salão Arco-íris Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Um dia mágico de arco-íris e unicórnios! Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje lilás, rosa ou branco — venha pronto para brincar no jardim mágico", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
-  { id: "patinhas-felizes", name: "Patinhas Felizes", category: "aniversário",
+  { id: "patinhas-felizes", name: "Patinhas Felizes", category: "pet",
    demo: { nome: "Thor", idade: "3", data: "2027-10-09", horario: "16:00", local: "Espaço Pet Festa (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Au au! Vai ter muita brincadeira, petisco e diversão. Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje confortável e colorido — venha pronto para brincar e celebrar", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
-  { id: "miau-real", name: "Miau Real", category: "aniversário",
+  { id: "miau-real", name: "Miau Real", category: "pet",
    demo: { nome: "Mimi", idade: "2", data: "2027-10-23", horario: "17:00", local: "Salão Real Pet (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Miau! Vai ter muita elegância, petisco e diversão. Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje elegante — lilás, dourado ou branco são bem-vindos", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } },
-  { id: "cantinho-alado", name: "Cantinho Alado", category: "aniversário",
+  { id: "cantinho-alado", name: "Cantinho Alado", category: "pet",
    demo: { nome: "Pipoca", idade: "1", data: "2027-11-06", horario: "15:00", local: "Jardim Alado Eventos (exemplo)", endereco: "Endereço ilustrativo", mensagem: "Piu piu! Vai ter muita alegria, flores e diversão. Venha celebrar comigo!", mapa: "https://www.google.com/maps/search/?api=1&query=Local%20do%20evento%20(exemplo)", pix: "exemplo@markys.com.br", pixValor: "R$ 50,00", manual: "Confirme sua presença e chegue com 30 minutos de antecedência. A festa começa pontualmente.", traje: "Traje leve e colorido — venha pronto para celebrar no jardim", musica: "", foto: "assets/aniversariante.webp", fotoFinal: "assets/encerramento.webp" } }
 ];
 
@@ -79,6 +79,7 @@ function rotuloNome() {
   const categoria = modeloAtual().category;
   if (categoria === "casamento") return "Nome do casal";
   if (categoria === "aniversário") return "Nome do aniversariante";
+  if (categoria === "pet") return "Nome do pet";
   return "Nome da debutante";
 }
 function chaveRascunho() {
@@ -267,8 +268,8 @@ function atualizarInfoMusica() {
 
 function aplicarModelo() {
   $("#label-nome").textContent = rotuloNome();
-  // Idade só em aniversário (15 anos é fixo em 15); iniciais só em casamento.
-  $("#campo-idade").hidden = modeloAtual().category !== "aniversário";
+  // Idade em aniversário e pet (15 anos é fixo em 15); iniciais só em casamento.
+  $("#campo-idade").hidden = modeloAtual().category !== "aniversário" && modeloAtual().category !== "pet";
   $("#campo-iniciais").hidden = modeloAtual().category !== "casamento";
   coverModelo.src = "assets/capas/" + slugAtual + ".webp";
   preencherFormulario();
@@ -525,7 +526,7 @@ async function verificarPagamento() {
 MODELOS.forEach((modelo) => {
   const opt = document.createElement("option");
   opt.value = modelo.id;
-  opt.textContent = modelo.name + " · " + (modelo.category === "casamento" ? "Casamento" : modelo.category === "aniversário" ? "Aniversário" : "15 anos");
+  opt.textContent = modelo.name + " · " + (modelo.category === "casamento" ? "Casamento" : modelo.category === "aniversário" ? "Aniversário" : modelo.category === "pet" ? "Pet" : "15 anos");
   selectModelo.appendChild(opt);
 });
 selectModelo.value = slugAtual;

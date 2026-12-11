@@ -15,9 +15,9 @@ const catalog = [
  {id:"boneca-fashion",cover:"assets/capas/boneca-fashion.webp",name:"Boneca Fashion",category:"aniversário",initial:"B",dark:"#571e38",light:"#f7a8c4",description:"Rosa, dourado e muito brilho para uma festa de boneca."},
  {id:"kpop-star",cover:"assets/capas/kpop-star.webp",name:"K-pop Star",category:"aniversário",initial:"K",dark:"#14081f",light:"#ff2e9a",description:"Luzes neon, música e coreografia: o show vai começar."},
  {id:"unicornio-magico",cover:"assets/capas/unicornio-magico.webp",name:"Unicórnio Mágico",category:"aniversário",initial:"U",dark:"#4a2e6e",light:"#c9a7eb",description:"Arco-íris, magia e encanto em tons pastel."},
- {id:"patinhas-felizes",cover:"assets/capas/patinhas-felizes.webp",name:"Patinhas Felizes",category:"aniversário",initial:"P",dark:"#5a3a1e",light:"#e8a54b",description:"Au au! Patinhas, ossinhos e muita brincadeira para o aniversário do seu melhor amigo."},
- {id:"miau-real",cover:"assets/capas/miau-real.webp",name:"Miau Real",category:"aniversário",initial:"M",dark:"#3d2b52",light:"#c9a7eb",description:"Elegância felina com coroa, almofadas e muito charme para o aniversário do seu gato."},
- {id:"cantinho-alado",cover:"assets/capas/cantinho-alado.webp",name:"Cantinho Alado",category:"aniversário",initial:"C",dark:"#1e4a5a",light:"#7fc4d6",description:"Flores, galhos e céu azul para celebrar o aniversário do seu passarinho."}
+ {id:"patinhas-felizes",cover:"assets/capas/patinhas-felizes.webp",name:"Patinhas Felizes",category:"pet",initial:"P",dark:"#5a3a1e",light:"#e8a54b",description:"Au au! Patinhas, ossinhos e muita brincadeira para o aniversário do seu melhor amigo."},
+ {id:"miau-real",cover:"assets/capas/miau-real.webp",name:"Miau Real",category:"pet",initial:"M",dark:"#3d2b52",light:"#c9a7eb",description:"Elegância felina com coroa, almofadas e muito charme para o aniversário do seu gato."},
+ {id:"cantinho-alado",cover:"assets/capas/cantinho-alado.webp",name:"Cantinho Alado",category:"pet",initial:"C",dark:"#1e4a5a",light:"#7fc4d6",description:"Flores, galhos e céu azul para celebrar o aniversário do seu passarinho."}
 ];
 const cards=document.querySelector("#cards");
 const dialog=document.querySelector("#preview");
@@ -38,7 +38,7 @@ function render(filter="todos"){
   article.style.animationDelay=(cardIndex*80)+"ms"; cardIndex++;
   const art=document.createElement("div"); art.className="art"; art.style.setProperty("--dark",item.dark);art.style.setProperty("--light",item.light);
   const cover=document.createElement("img");cover.className="cover";cover.src=item.cover;cover.alt="Prévia do convite "+item.name;cover.loading="lazy";cover.decoding="async";
-  const catLabel=item.category==="15 anos"?"15 anos":item.category==="casamento"?"Casamento":"Aniversário";
+  const catLabel=item.category==="15 anos"?"15 anos":item.category==="casamento"?"Casamento":item.category==="pet"?"Pet":"Aniversário";
   const pill=document.createElement("span");pill.className="cat-pill";pill.textContent=catLabel;
   const small=document.createElement("small");small.textContent="MARKYS · CONVITES";art.append(cover,pill,small);
   const info=document.createElement("div");info.className="product-info";
