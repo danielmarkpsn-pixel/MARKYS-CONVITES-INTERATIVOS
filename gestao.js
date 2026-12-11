@@ -53,6 +53,60 @@
     return API + url;
   }
 
+  function formatarData(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString("pt-BR");
+  }
+
+  function renderizarConvidados(convidados) {
+    var sim = convidados.filter(function (g) { return g.resposta === "sim"; }).length;
+    var acompanhantes = convidados.reduce(function (s, g) { return s + (Number(g.acompanhantes) || 0); }, 0);
+    $("resumo-convidados").textContent = convidados.length + " confirmações · " + sim + " sim · " +
+      (convidados.length - sim) + " não · " + acompanhantes + " acompanhantes no total";
+    var caixa = $("lista-convidados");
+    caixa.replaceChildren();
+    $("convidados-vazio").hidden = convidados.length > 0;
+    convidados.forEach(function (g) {
+      var div = document.createElement("div");
+      div.className = "item convidado";
+      var info = document.createElement("div");
+      info.className = "info";
+      var b = document.createElement("b");
+      b.textContent = g.nome;
+      info.append(b);
+      var resp = document.createElement("p");
+      if (g.resposta === "sim") {
+        var s = document.createElement("span");
+        s.className = "sim";
+        s.textContent = "Vai · " + (Number(g.acompanhantes) || 0) + " acompanhante(s)";
+        resp.append(s);
+      } else {
+        var n = document.createElement("span");
+        n.className = "nao";
+        n.textContent = "Não vai";
+        resp.append(n);
+      }
+      info.append(resp);
+      if (g.restricao) {
+        var r = document.createElement("p");
+        r.textContent = "Restrição: " + g.restricao;
+        info.append(r);
+      }
+      if (g.mensagem) {
+        var m = document.createElement("p");
+        m.textContent = "“" + g.mensagem + "”";
+        info.append(m);
+      }
+      var data = document.createElement("p");
+      data.className = "data";
+      data.textContent = formatarData(g.criado_em);
+      info.append(data);
+      div.append(info);
+      caixa.append(div);
+    });
+  }
+
   function renderizar(itens) {
     var caixa = $("itens");
     caixa.replaceChildren();
@@ -207,6 +261,8 @@
       var dadosConvite = convite.dados || {};
       $("subtitulo").textContent = "Convite de " + (dadosConvite.nome || convite.template || "") +
         " · " + (convite.template || "");
+      renderizarConvidados(dados.convidados || []);
+      $("secao-convidados").hidden = false;
       $("secao-lista").hidden = false;
       return carregar();
     })
