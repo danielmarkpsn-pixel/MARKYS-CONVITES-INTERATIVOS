@@ -594,6 +594,86 @@ await teste("asaas: erro da Asaas (401 em POST /v3/payments) vira 502 genérico 
   assert.equal(pagamentoNoBanco(pedidoId), undefined);
 });
 
+// ---------- Liberar convite a partir do pedido pago ----------
+// O pedido pago vira convite com template+dados salvos, sem redigitar.
+// Um pedido só vira convite uma vez; pedido não pago não vira convite.
+let pedidoLiberacao = null;
+let conviteLiberacao = null;
+
+await teste("liberar: criar convite de pedido não pago é rejeitado com 409", async () => {
+  const r = await chamar("POST", "/api/admin/convites", {
+    headers: ADMIN, body: { pedidoId: pedidoExistente },
+  });
+  assert.equal(r.status, 409);
+  assert.match(r.dados.erro, /pago/);
+  const linha = sqlite.prepare("SELECT id FROM convites WHERE pedido_id = ?").get(pedidoExistente);
+  assert.equal(linha, undefined);
+});
+
+await teste("liberar: criar convite de pedido inexistente retorna 404", async () => {
+  const r = await chamar("POST", "/api/admin/convites", {
+    headers: ADMIN, body: { pedidoId: "pedido-que-nao-existe" },
+  });
+  assert.equal(r.status, 404);
+});
+
+await teste("liberar: criar convite de pedido pago reutiliza template e dados do pedido", async () => {
+  const criado = await chamar("POST", "/api/pedidos", {
+    body: { templateSlug: "princesa-real", email: "liberacao@exemplo.com",
+      nome: "Cliente Liberação", telefone: "92999992222",
+      dados: { nome: "Sofia", data: "2027-08-14", horario: "19:00", local: "Salão Real" } },
+  });
+  assert.equal(criado.status, 201);
+  pedidoLiberacao = criado.dados.id;
+  // Paga o pedido pelo fluxo real (cobrança + webhook) para ele ficar "pago".
+  const cobranca = await chamar("POST", `/api/pedidos/${pedidoLiberacao}/cobranca`, { body: { cpf: "12345678909" } });
+  assert.equal(cobranca.status, 200);
+  const webhook = await chamar("POST", "/api/webhooks/asaas", {
+    headers: { "asaas-access-token": WEBHOOK_TOKEN },
+    body: { event: "PAYMENT_RECEIVED", payment: { id: cobranca.dados.paymentId } },
+  });
+  assert.equal(webhook.status, 200);
+  const pago = await chamar("GET", `/api/pedidos/${pedidoLiberacao}`);
+  assert.equal(pago.dados.situacao, "pago");
+  // Cria o convite só com o pedidoId: template e dados vêm do pedido.
+  const r = await chamar("POST", "/api/admin/convites", {
+    headers: ADMIN, body: { pedidoId: pedidoLiberacao },
+  });
+  assert.equal(r.status, 201);
+  assert.equal(r.dados.template, "princesa-real");
+  assert.equal(r.dados.estado, "publicado");
+  assert.equal(r.dados.pedidoId, pedidoLiberacao);
+  assert.equal(r.dados.dados.nome, "Sofia");
+  assert.equal(r.dados.dados.data, "2027-08-14");
+  assert.equal(r.dados.dados.local, "Salão Real");
+  assert.ok(r.dados.slugPublico.length >= 10);
+  assert.ok(r.dados.tokenEdicao && r.dados.tokenEdicao.length >= 40);
+  conviteLiberacao = r.dados;
+  // O link público do convite criado já abre.
+  const pub = await chamar("GET", `/api/convites/${conviteLiberacao.slugPublico}`);
+  assert.equal(pub.status, 200);
+  assert.equal(pub.dados.dados.nome, "Sofia");
+});
+
+await teste("liberar: segundo convite do mesmo pedido é rejeitado com 409", async () => {
+  const r = await chamar("POST", "/api/admin/convites", {
+    headers: ADMIN, body: { pedidoId: pedidoLiberacao },
+  });
+  assert.equal(r.status, 409);
+  assert.match(r.dados.erro, /Já existe um convite/);
+  const linhas = sqlite.prepare("SELECT id FROM convites WHERE pedido_id = ?").all(pedidoLiberacao);
+  assert.equal(linhas.length, 1);
+});
+
+await teste("liberar: listagem de pedidos mostra o convite vinculado", async () => {
+  const r = await chamar("GET", "/api/admin/pedidos", { headers: ADMIN });
+  assert.equal(r.status, 200);
+  const pago = r.dados.pedidos.find((p) => p.id === pedidoLiberacao);
+  assert.deepEqual(pago.convite, { id: conviteLiberacao.id, slugPublico: conviteLiberacao.slugPublico });
+  const naoPago = r.dados.pedidos.find((p) => p.id === pedidoExistente);
+  assert.equal(naoPago.convite, null);
+});
+
 await teste("rota desconhecida retorna 404 JSON", async () => {
   const r = await chamar("GET", "/api/inexistente");
   assert.equal(r.status, 404);

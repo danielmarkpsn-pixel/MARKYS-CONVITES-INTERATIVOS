@@ -48,8 +48,8 @@ revogado e substituído pelo admin.
 | PUT | `/api/gestao/:token` | link privado | atualiza dados (chaves e URLs validadas) |
 | GET/POST | `/api/admin/templates` | ADMIN_TOKEN | listar / criar templates |
 | PUT | `/api/admin/templates/:slug` | ADMIN_TOKEN | editar nome, categoria, preço, status, vídeo, capa, recursos |
-| GET | `/api/admin/pedidos` | ADMIN_TOKEN | pedidos recentes (cada um com `pagamento: {estado, referenciaExterna} \| null`) |
-| GET/POST | `/api/admin/convites` | ADMIN_TOKEN | listar (com contagem de RSVPs) / criar convite publicado — retorna o token de edição **uma única vez** |
+| GET | `/api/admin/pedidos` | ADMIN_TOKEN | pedidos recentes (cada um com `pagamento: {estado, referenciaExterna} \| null` e `convite: {id, slugPublico} \| null`) |
+| GET/POST | `/api/admin/convites` | ADMIN_TOKEN | listar (com contagem de RSVPs) / criar convite publicado — com `{pedidoId}` cria a partir de um pedido pago (reutiliza template e dados do pedido; um convite por pedido); retorna o token de edição **uma única vez** |
 | GET | `/api/admin/convites/:id/rsvps` | ADMIN_TOKEN | RSVPs de um convite |
 | POST | `/api/admin/convites/:id/revogar-token` | ADMIN_TOKEN | revoga o token atual e gera um novo (retornado uma vez) |
 

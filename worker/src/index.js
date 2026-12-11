@@ -810,9 +810,15 @@ async function adminListarPedidos(env) {
   for (const pg of pagamentos) {
     if (!ultimoPagamento.has(pg.pedido_id)) ultimoPagamento.set(pg.pedido_id, pg);
   }
+  // Convite criado a partir do pedido (no máximo um por pedido).
+  const { results: convites } = await env.DB.prepare(
+    "SELECT pedido_id, id, slug_publico FROM convites WHERE pedido_id IS NOT NULL"
+  ).all();
+  const convitePorPedido = new Map(convites.map((c) => [c.pedido_id, c]));
   return json({
     pedidos: results.map((p) => {
       const pg = ultimoPagamento.get(p.id);
+      const cv = convitePorPedido.get(p.id);
       return {
         id: p.id,
         template: p.template_slug,
@@ -826,6 +832,7 @@ async function adminListarPedidos(env) {
         criadoEm: p.criado_em,
         confirmadoEm: p.confirmado_em,
         pagamento: pg ? { estado: pg.estado, referenciaExterna: pg.referencia_externa } : null,
+        convite: cv ? { id: cv.id, slugPublico: cv.slug_publico } : null,
       };
     }),
   });
@@ -877,13 +884,33 @@ async function criarAcessoEdicao(env, conviteId) {
 async function adminCriarConvite(request, env) {
   const { valor, falha } = await lerJson(request);
   if (falha) return falha;
-  const templateSlug = typeof valor.templateSlug === "string" ? valor.templateSlug : "";
+  // Quando o pedido é informado, template e dados vêm dele: o pedido
+  // precisa existir, estar pago e ainda não ter virado convite.
+  let pedido = null;
+  if (valor.pedidoId !== undefined && valor.pedidoId !== null && valor.pedidoId !== "") {
+    pedido = await env.DB.prepare(
+      `SELECT p.*, t.slug AS template_slug
+         FROM pedidos p JOIN templates t ON t.id = p.template_id
+        WHERE p.id = ?`
+    ).bind(valor.pedidoId).first();
+    if (!pedido) return erro(404, "Pedido não encontrado.");
+    if (pedido.situacao !== "pago") return erro(409, "O pedido ainda não foi pago.");
+    const jaExiste = await env.DB.prepare(
+      "SELECT id FROM convites WHERE pedido_id = ?"
+    ).bind(pedido.id).first();
+    if (jaExiste) return erro(409, "Já existe um convite criado a partir deste pedido.");
+  }
+  const templateSlug = pedido ? pedido.template_slug : (typeof valor.templateSlug === "string" ? valor.templateSlug : "");
   const template = await env.DB.prepare(
     "SELECT * FROM templates WHERE slug = ? AND status = 'ativo'"
   ).bind(templateSlug).first();
     if (!template) return erro(404, "Template não encontrado ou inativo.")
   let dados = {};
-  if (valor.dados !== undefined) {
+  if (pedido) {
+    const v = validarDadosConvite(parseJsonSeguro(pedido.dados || "", {}));
+    if (v.mensagem) return erro(400, v.mensagem);
+    dados = v.dados;
+  } else if (valor.dados !== undefined) {
     const v = validarDadosConvite(valor.dados);
     if (v.mensagem) return erro(400, v.mensagem);
     dados = v.dados;
@@ -904,6 +931,7 @@ async function adminCriarConvite(request, env) {
     template: template.slug,
     estado: "publicado",
     dados,
+    pedidoId: valor.pedidoId ?? null,
     tokenEdicao: token, // exibido uma única vez — guardar com segurança
   }, 201);
 }
