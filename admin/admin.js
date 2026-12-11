@@ -150,6 +150,24 @@ async function carregarPedidos() {
       td.textContent = valor;
       tr.append(td);
     }
+    // Convite: link quando o pedido já virou convite, botão "Criar convite"
+    // quando está pago e ainda não virou, nada nos demais casos.
+    const tdConvite = document.createElement("td");
+    if (p.convite) {
+      const a = document.createElement("a");
+      a.href = linkPublico({ template: p.template, slugPublico: p.convite.slugPublico });
+      a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "Ver convite";
+      tdConvite.append(a);
+    } else if (p.situacao === "pago") {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = "Criar convite";
+      btn.addEventListener("click", () => criarConviteDoPedido(p, btn));
+      tdConvite.append(btn);
+    } else {
+      tdConvite.textContent = "—";
+    }
+    tr.append(tdConvite);
     corpo.append(tr);
     // Dados do convite salvos no pedido (só texto) + pagamento Asaas:
     // expansível por pedido.
@@ -158,7 +176,7 @@ async function carregarPedidos() {
     if (temDados || temPagamento) {
       const trDetalhes = document.createElement("tr");
       const tdDetalhes = document.createElement("td");
-      tdDetalhes.colSpan = 7;
+      tdDetalhes.colSpan = 8;
       const detalhes = document.createElement("details");
       const resumo = document.createElement("summary");
       resumo.textContent = "Ver dados do convite";
@@ -184,6 +202,28 @@ async function carregarPedidos() {
       trDetalhes.append(tdDetalhes);
       corpo.append(trDetalhes);
     }
+  }
+}
+
+// Cria o convite a partir de um pedido pago, reutilizando o template e
+// os dados salvos no pedido. O Worker valida que o pedido está pago e
+// que ainda não virou convite; os links aparecem na caixa de destaque
+// para o dan copiar e enviar ao cliente.
+async function criarConviteDoPedido(pedido, botao) {
+  mostrarErro(""); mostrarAviso("");
+  botao.disabled = true;
+  try {
+    const r = await api("/api/admin/convites", {
+      method: "POST",
+      body: { pedidoId: pedido.id },
+    });
+    exibirLinksCriados(r, r.tokenEdicao);
+    mostrarAviso("Convite criado a partir do pedido e publicado. Copie os links acima e envie ao cliente.");
+    await carregarPedidos();
+    await carregarConvites();
+  } catch (e) {
+    mostrarErro(e.message);
+    botao.disabled = false;
   }
 }
 
