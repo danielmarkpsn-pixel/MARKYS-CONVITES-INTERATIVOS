@@ -278,6 +278,10 @@ async function carregarConvites() {
     tdEstado.textContent = c.estado;
 
     const tdAcao = document.createElement("td");
+    const btnConvidados = document.createElement("button");
+    btnConvidados.type = "button"; btnConvidados.className = "secundario";
+    btnConvidados.textContent = "Ver convidados";
+    btnConvidados.addEventListener("click", () => mostrarConvidados(c));
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "secundario";
     btn.textContent = "Revogar e gerar novo token";
@@ -289,12 +293,54 @@ async function carregarConvites() {
         mostrarAviso("Token anterior revogado. Guarde o novo link de gestão exibido acima.");
       } catch (e) { mostrarErro(e.message); }
     });
-    tdAcao.append(btn);
+    tdAcao.append(btnConvidados, btn);
 
     tr.append(tdData, tdTpl, tdLink, tdRsvp, tdEstado, tdAcao);
     corpo.append(tr);
   }
 }
+
+// Lista de confirmações de presença de um convite (nome, resposta,
+// acompanhantes, restrição e mensagem), buscada na rota de admin
+// GET /api/admin/convites/:id/rsvps e exibida na caixa abaixo da tabela.
+async function mostrarConvidados(convite) {
+  mostrarErro(""); mostrarAviso("");
+  try {
+    const { convidados } = await api("/api/admin/convites/" + convite.id + "/rsvps");
+    const sim = convidados.filter((g) => g.resposta === "sim").length;
+    const acompanhantes = convidados.reduce((s, g) => s + (Number(g.acompanhantes) || 0), 0);
+    $("#lista-convidados-titulo").textContent = "Convidados — " + convite.templateNome + " (" + convite.slugPublico + ")";
+    $("#lista-convidados-resumo").textContent = convidados.length + " confirmações · " + sim + " sim · " + (convidados.length - sim) + " não · " + acompanhantes + " acompanhantes no total";
+    const corpo = $("#tabela-convidados tbody");
+    corpo.replaceChildren();
+    for (const g of convidados) {
+      const tr = document.createElement("tr");
+      const tdNome = document.createElement("td");
+      tdNome.textContent = g.nome;
+      const tdResposta = document.createElement("td");
+      tdResposta.textContent = g.resposta === "sim" ? "Sim" : "Não";
+      const tdAcomp = document.createElement("td");
+      tdAcomp.textContent = String(g.acompanhantes ?? 0);
+      const tdRestricao = document.createElement("td");
+      tdRestricao.textContent = g.restricao || "—";
+      const tdMensagem = document.createElement("td");
+      tdMensagem.textContent = g.mensagem || "—";
+      const tdData = document.createElement("td");
+      tdData.textContent = formatarData(g.criado_em);
+      tr.append(tdNome, tdResposta, tdAcomp, tdRestricao, tdMensagem, tdData);
+      corpo.append(tr);
+    }
+    $("#tabela-convidados").hidden = convidados.length === 0;
+    $("#convidados-vazio").hidden = convidados.length > 0;
+    const caixa = $("#lista-convidados");
+    caixa.hidden = false;
+    caixa.scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) { mostrarErro(e.message); }
+}
+
+$("#fechar-convidados").addEventListener("click", () => {
+  $("#lista-convidados").hidden = true;
+});
 
 function exibirLinksCriados(convite, tokenEdicao) {
   const caixa = $("#convite-criado");

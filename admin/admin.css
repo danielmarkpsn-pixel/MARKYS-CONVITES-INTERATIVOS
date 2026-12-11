@@ -50,6 +50,9 @@ td input, td select { margin-top: 0; padding: 6px 8px; }
 .erro { background: var(--erro-fundo); color: var(--erro-texto); padding: 12px; border-radius: 8px; }
 .aviso { background: var(--ok-fundo); padding: 12px; border-radius: 8px; }
 .destaque { background: var(--destaque-fundo); border: 1px solid var(--borda); border-radius: 8px; padding: 14px; margin: 16px 0; word-break: break-all; }
+#lista-convidados { word-break: normal; }
+#lista-convidados table { margin-bottom: 12px; }
+td button + button { margin-left: 6px; }
 .alerta-token { color: var(--erro-texto); }
 code { font-size: .9rem; }
 #form-convite { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
