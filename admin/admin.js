@@ -67,12 +67,74 @@ function linkPublico(convite) {
     window.location.href).href;
 }
 
+// Rótulos amigáveis de status/situação/estado (valor cru -> texto + cor).
+// Valor desconhecido é exibido como veio da API.
+const ROTULOS_STATUS = {
+  aguardando_pagamento: ["Aguardando pagamento", "ambar"],
+  pago: ["Pago", "verde"],
+  pendente: ["Pendente", "ambar"],
+  confirmado: ["Confirmado", "verde"],
+  ativo: ["Ativo", "verde"],
+  inativo: ["Inativo", "vermelho"],
+  publicado: ["Publicado", "verde"],
+  rascunho: ["Rascunho", "cinza"],
+};
+function rotuloStatus(valor) {
+  const conhecido = ROTULOS_STATUS[valor];
+  return conhecido ? conhecido[0] : String(valor ?? "—");
+}
+function criarBadgeStatus(valor) {
+  const badge = document.createElement("span");
+  const conhecido = ROTULOS_STATUS[valor];
+  badge.className = "badge" + (conhecido ? " badge--" + conhecido[1] : "");
+  badge.textContent = rotuloStatus(valor);
+  return badge;
+}
+function textoConfirmacoes(n) {
+  return n + (n === 1 ? " confirmação" : " confirmações");
+}
+function textoAcompanhantes(n) {
+  return n + (n === 1 ? " acompanhante" : " acompanhantes");
+}
+
 // ---------------- templates ----------------
+
+// Linhas de template carregadas, com os valores iniciais, para o botão
+// "Salvar alterações" enviar só o que mudou desde o carregamento.
+let templatesCarregados = [];
+
+function valoresTemplate(linha) {
+  return {
+    nome: linha.inpNome.value,
+    categoria: linha.inpCat.value,
+    precoCentavos: Number(linha.inpPreco.value),
+    status: linha.selStatus.value,
+  };
+}
+function templateAlterado(linha) {
+  const atual = valoresTemplate(linha);
+  return Object.keys(linha.inicial).some((chave) => atual[chave] !== linha.inicial[chave]);
+}
+function atualizarBotaoSalvarTemplates() {
+  const botao = $("#salvar-templates");
+  const alterados = templatesCarregados.filter(templateAlterado).length;
+  botao.disabled = alterados === 0;
+  botao.textContent = alterados === 0
+    ? "Salvar alterações"
+    : "Salvar alterações (" + alterados + ")";
+}
+async function salvarTemplate(linha) {
+  await api("/api/admin/templates/" + encodeURIComponent(linha.slug), {
+    method: "PUT",
+    body: valoresTemplate(linha),
+  });
+}
 
 async function carregarTemplates() {
   const { templates } = await api("/api/admin/templates");
   const corpo = $("#tabela-templates tbody");
   corpo.replaceChildren();
+  templatesCarregados = [];
   const select = $("#novo-template");
   select.replaceChildren();
   for (const t of templates) {
@@ -89,36 +151,49 @@ async function carregarTemplates() {
     tdCat.append(inpCat);
 
     const tdPreco = document.createElement("td");
+    tdPreco.className = "celula-preco";
     const inpPreco = document.createElement("input");
     inpPreco.type = "number"; inpPreco.min = "0"; inpPreco.step = "1";
     inpPreco.value = t.precoCentavos;
-    tdPreco.append(inpPreco, document.createTextNode(" (" + formatarValor(t.precoCentavos) + ")"));
+    const precoFormatado = document.createElement("span");
+    precoFormatado.className = "preco-formatado";
+    precoFormatado.textContent = formatarValor(t.precoCentavos);
+    inpPreco.addEventListener("input", () => {
+      precoFormatado.textContent = formatarValor(Number(inpPreco.value) || 0);
+    });
+    tdPreco.append(inpPreco, precoFormatado);
 
     const tdStatus = document.createElement("td");
     const selStatus = document.createElement("select");
     for (const s of ["ativo", "inativo"]) {
       const opt = document.createElement("option");
-      opt.value = s; opt.textContent = s; opt.selected = t.status === s;
+      opt.value = s; opt.textContent = rotuloStatus(s); opt.selected = t.status === s;
       selStatus.append(opt);
     }
     tdStatus.append(selStatus);
 
+    const linha = {
+      slug: t.slug, inpNome, inpCat, inpPreco, selStatus,
+      inicial: {
+        nome: t.nome, categoria: t.categoria,
+        precoCentavos: t.precoCentavos, status: t.status,
+      },
+    };
+    templatesCarregados.push(linha);
+    for (const campo of [inpNome, inpCat, inpPreco, selStatus]) {
+      campo.addEventListener("input", atualizarBotaoSalvarTemplates);
+      campo.addEventListener("change", atualizarBotaoSalvarTemplates);
+    }
+
     const tdAcao = document.createElement("td");
+    tdAcao.className = "nowrap";
     const btn = document.createElement("button");
     btn.type = "button"; btn.textContent = "Salvar";
     btn.addEventListener("click", async () => {
       mostrarErro(""); mostrarAviso("");
       try {
-        await api("/api/admin/templates/" + encodeURIComponent(t.slug), {
-          method: "PUT",
-          body: {
-            nome: inpNome.value,
-            categoria: inpCat.value,
-            precoCentavos: Number(inpPreco.value),
-            status: selStatus.value,
-          },
-        });
-        mostrarAviso("Template " + t.nome + " atualizado.");
+        await salvarTemplate(linha);
+        mostrarAviso("Template " + inpNome.value + " atualizado.");
         await carregarTemplates();
       } catch (e) { mostrarErro(e.message); }
     });
@@ -133,7 +208,33 @@ async function carregarTemplates() {
       select.append(opt);
     }
   }
+  atualizarBotaoSalvarTemplates();
 }
+
+$("#salvar-templates").addEventListener("click", async () => {
+  mostrarErro(""); mostrarAviso("");
+  const alterados = templatesCarregados.filter(templateAlterado);
+  if (alterados.length === 0) {
+    mostrarAviso("Nenhuma alteração para salvar.");
+    return;
+  }
+  let salvos = 0;
+  try {
+    for (const linha of alterados) {
+      await salvarTemplate(linha);
+      salvos += 1;
+    }
+    mostrarAviso(salvos === 1
+      ? "1 template atualizado."
+      : salvos + " templates atualizados.");
+    await carregarTemplates();
+  } catch (e) {
+    mostrarErro(e.message + (salvos > 0
+      ? " (" + salvos + " de " + alterados.length + " já salvos)"
+      : ""));
+    if (salvos > 0) await carregarTemplates().catch(() => {});
+  }
+});
 
 // ---------------- pedidos ----------------
 
@@ -144,15 +245,30 @@ async function carregarPedidos() {
   $("#pedidos-vazio").hidden = pedidos.length > 0;
   for (const p of pedidos) {
     const tr = document.createElement("tr");
-    for (const valor of [formatarData(p.criadoEm), p.templateNome, p.nomeCliente || "—",
-      p.telefone || "—", p.emailEntrega, p.situacao, formatarValor(p.valorCentavos)]) {
+    const celulas = [
+      [formatarData(p.criadoEm), "nowrap"],
+      [p.templateNome, ""],
+      [p.nomeCliente || "—", ""],
+      [p.telefone || "—", "nowrap"],
+      [p.emailEntrega, ""],
+    ];
+    for (const [valor, classe] of celulas) {
       const td = document.createElement("td");
+      td.className = classe;
       td.textContent = valor;
       tr.append(td);
     }
+    const tdSituacao = document.createElement("td");
+    tdSituacao.append(criarBadgeStatus(p.situacao));
+    tr.append(tdSituacao);
+    const tdValor = document.createElement("td");
+    tdValor.className = "nowrap";
+    tdValor.textContent = formatarValor(p.valorCentavos);
+    tr.append(tdValor);
     // Convite: link quando o pedido já virou convite, botão "Criar convite"
     // quando está pago e ainda não virou, nada nos demais casos.
     const tdConvite = document.createElement("td");
+    tdConvite.className = "nowrap";
     if (p.convite) {
       const a = document.createElement("a");
       a.href = linkPublico({ template: p.template, slugPublico: p.convite.slugPublico });
@@ -170,38 +286,44 @@ async function carregarPedidos() {
     tr.append(tdConvite);
     corpo.append(tr);
     // Dados do convite salvos no pedido (só texto) + pagamento Asaas:
-    // expansível por pedido.
-    const temDados = p.dados && typeof p.dados === "object" && Object.keys(p.dados).length > 0;
+    // expansível em todo pedido, mesmo sem dados salvos. O ID interno do
+    // pagamento não é exibido.
     const temPagamento = p.pagamento && typeof p.pagamento === "object";
-    if (temDados || temPagamento) {
-      const trDetalhes = document.createElement("tr");
-      const tdDetalhes = document.createElement("td");
-      tdDetalhes.colSpan = 8;
-      const detalhes = document.createElement("details");
-      const resumo = document.createElement("summary");
-      resumo.textContent = "Ver dados do convite";
-      detalhes.append(resumo);
+    const linhas = linhasDadosPedido(p.dados || {});
+    const trDetalhes = document.createElement("tr");
+    const tdDetalhes = document.createElement("td");
+    tdDetalhes.colSpan = 8;
+    const detalhes = document.createElement("details");
+    detalhes.className = "detalhes-pedido";
+    const resumo = document.createElement("summary");
+    resumo.textContent = "Ver dados do convite";
+    detalhes.append(resumo);
+    if (!temPagamento && linhas.length === 0) {
+      const vazio = document.createElement("p");
+      vazio.className = "nota";
+      vazio.textContent = "Sem dados salvos neste pedido.";
+      detalhes.append(vazio);
+    } else {
       const lista = document.createElement("dl");
+      const pares = [];
       if (temPagamento) {
-        const dt = document.createElement("dt");
-        dt.textContent = "Pagamento Asaas";
-        const dd = document.createElement("dd");
-        dd.textContent = (p.pagamento.estado || "—") +
-          (p.pagamento.referenciaExterna ? " · " + p.pagamento.referenciaExterna : "");
-        lista.append(dt, dd);
+        pares.push(["Pagamento Asaas", rotuloStatus(p.pagamento.estado || "—")]);
       }
-      for (const [rotulo, valor] of linhasDadosPedido(p.dados || {})) {
+      pares.push(...linhas);
+      for (const [rotulo, valor] of pares) {
+        const item = document.createElement("div");
         const dt = document.createElement("dt");
         dt.textContent = rotulo;
         const dd = document.createElement("dd");
         dd.textContent = valor;
-        lista.append(dt, dd);
+        item.append(dt, dd);
+        lista.append(item);
       }
       detalhes.append(lista);
-      tdDetalhes.append(detalhes);
-      trDetalhes.append(tdDetalhes);
-      corpo.append(trDetalhes);
     }
+    tdDetalhes.append(detalhes);
+    trDetalhes.append(tdDetalhes);
+    corpo.append(trDetalhes);
   }
 }
 
@@ -259,6 +381,7 @@ async function carregarConvites() {
     const tr = document.createElement("tr");
 
     const tdData = document.createElement("td");
+    tdData.className = "nowrap";
     tdData.textContent = formatarData(c.criadoEm);
 
     const tdTpl = document.createElement("td");
@@ -272,18 +395,20 @@ async function carregarConvites() {
     tdLink.append(a);
 
     const tdRsvp = document.createElement("td");
+    tdRsvp.className = "nowrap";
     tdRsvp.textContent = c.rsvpsSim + " sim · " + c.totalRsvps + " total";
 
     const tdEstado = document.createElement("td");
-    tdEstado.textContent = c.estado;
+    tdEstado.append(criarBadgeStatus(c.estado));
 
     const tdAcao = document.createElement("td");
+    tdAcao.className = "acoes-convite";
     const btnConvidados = document.createElement("button");
     btnConvidados.type = "button"; btnConvidados.className = "secundario";
     btnConvidados.textContent = "Ver convidados";
     btnConvidados.addEventListener("click", () => mostrarConvidados(c));
     const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "secundario";
+    btn.type = "button"; btn.className = "perigo-suave";
     btn.textContent = "Revogar e gerar novo token";
     btn.addEventListener("click", async () => {
       mostrarErro(""); mostrarAviso("");
@@ -310,7 +435,7 @@ async function mostrarConvidados(convite) {
     const sim = convidados.filter((g) => g.resposta === "sim").length;
     const acompanhantes = convidados.reduce((s, g) => s + (Number(g.acompanhantes) || 0), 0);
     $("#lista-convidados-titulo").textContent = "Convidados — " + convite.templateNome + " (" + convite.slugPublico + ")";
-    $("#lista-convidados-resumo").textContent = convidados.length + " confirmações · " + sim + " sim · " + (convidados.length - sim) + " não · " + acompanhantes + " acompanhantes no total";
+    $("#lista-convidados-resumo").textContent = textoConfirmacoes(convidados.length) + " · " + sim + " sim · " + (convidados.length - sim) + " não · " + textoAcompanhantes(acompanhantes) + " no total";
     const corpo = $("#tabela-convidados tbody");
     corpo.replaceChildren();
     for (const g of convidados) {
@@ -381,6 +506,7 @@ async function entrar(base, token) {
   $("#acesso").hidden = true;
   $("#painel").hidden = false;
   $("#sair").hidden = false;
+  $("#nav-painel").hidden = false;
   await carregarTemplates();
   await carregarPedidos();
   await carregarConvites();
