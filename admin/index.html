@@ -10,6 +10,11 @@
 <header class="topo">
   <strong>MARKYS · Convites Interativos</strong>
   <span>Painel administrativo</span>
+  <nav id="nav-painel" class="nav-painel" hidden aria-label="Seções do painel">
+    <a href="#templates">Templates</a>
+    <a href="#pedidos">Pedidos</a>
+    <a href="#convites">Convites</a>
+  </nav>
   <button id="sair" type="button" hidden>Sair</button>
 </header>
 
@@ -24,10 +29,12 @@
        Eles ficam guardados só nesta aba (sessionStorage).</p>
     <form id="form-acesso">
       <label>URL da API
-        <input id="api-base" type="url" placeholder="https://markys-convites-api.SEU-SUBDOMINIO.workers.dev" required>
+        <input id="api-base" type="url" placeholder="https://markys-convites-api.danielmarkpsn.workers.dev" required>
+        <small class="dica">Use exatamente https://markys-convites-api.danielmarkpsn.workers.dev — sem nada depois de .dev.</small>
       </label>
       <label>Token de administrador (ADMIN_TOKEN)
         <input id="admin-token" type="password" autocomplete="off" required>
+        <small class="dica">Se o token estiver errado, o painel mostra um erro e não entra.</small>
       </label>
       <button type="submit">Entrar</button>
     </form>
@@ -35,33 +42,42 @@
 
   <div id="painel" hidden>
     <!-- Templates -->
-    <section class="cartao">
+    <section id="templates" class="cartao">
       <h2>Templates</h2>
+      <div class="acoes-secao">
+        <button id="salvar-templates" type="button" disabled>Salvar alterações</button>
+      </div>
+      <div class="tabela-rolavel">
       <table id="tabela-templates">
         <thead>
           <tr><th>Modelo</th><th>Categoria</th><th>Preço (centavos)</th><th>Status</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
-      <p class="nota">Preço em centavos: 4990 = R$ 49,90. Preço 0 é placeholder —
-         defina os preços reais antes de ativar o checkout (Etapa 4).</p>
+      </div>
+      <p class="nota">O preço é informado em centavos: 5000 = R$ 50,00.
+         É esse valor que aparece nos cards da loja e no botão de pagamento Pix.</p>
     </section>
 
     <!-- Pedidos -->
-    <section class="cartao">
+    <section id="pedidos" class="cartao">
       <h2>Pedidos recentes</h2>
+      <div class="tabela-rolavel">
       <table id="tabela-pedidos">
         <thead>
           <tr><th>Criado em</th><th>Template</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Situação</th><th>Valor</th><th>Convite</th></tr>
         </thead>
         <tbody></tbody>
       </table>
+      </div>
       <p id="pedidos-vazio" class="nota" hidden>Nenhum pedido ainda.</p>
     </section>
 
     <!-- Convites -->
-    <section class="cartao">
+    <section id="convites" class="cartao">
       <h2>Convites</h2>
+      <p class="nota">A lista de presentes de cada convite é gerenciada pelo próprio
+         cliente, pelo link privado de gestão enviado a ele — o painel não edita presentes.</p>
       <form id="form-convite">
         <label>Novo convite — template
           <select id="novo-template" required></select>
@@ -83,23 +99,27 @@
         <p>Link de gestão (privado):<br><code id="link-gestao"></code></p>
       </div>
 
+      <div class="tabela-rolavel">
       <table id="tabela-convites">
         <thead>
           <tr><th>Criado em</th><th>Template</th><th>Link público</th><th>RSVPs</th><th>Estado</th><th></th></tr>
         </thead>
         <tbody></tbody>
       </table>
+      </div>
       <p id="convites-vazio" class="nota" hidden>Nenhum convite ainda.</p>
 
       <div id="lista-convidados" class="destaque" hidden>
         <h3 id="lista-convidados-titulo">Convidados</h3>
         <p id="lista-convidados-resumo" class="nota"></p>
+        <div class="tabela-rolavel">
         <table id="tabela-convidados">
           <thead>
             <tr><th>Nome</th><th>Resposta</th><th>Acomp.</th><th>Restrição</th><th>Mensagem</th><th>Data</th></tr>
           </thead>
           <tbody></tbody>
         </table>
+        </div>
         <p id="convidados-vazio" class="nota" hidden>Nenhuma confirmação ainda.</p>
         <button id="fechar-convidados" type="button" class="secundario">Fechar</button>
       </div>
